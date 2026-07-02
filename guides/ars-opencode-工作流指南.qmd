@@ -1,0 +1,578 @@
+---
+title: "ARS 工作流指南：从 Idea 到终稿论文"
+subtitle: "Academic Research Skills for OpenCode · 全流程实操手册"
+version: "3.14.0-oc"
+date: "2026 年 6 月"
+format:
+  pdf:
+    pdf-engine: xelatex
+    documentclass: ctexart
+    papersize: a4
+    geometry:
+      - top=2.54cm
+      - bottom=2.54cm
+      - left=3.17cm
+      - right=3.17cm
+    fontsize: 11pt
+    mainfont: "Times New Roman"
+    CJKmainfont: "PingFang SC"
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    colorlinks: true
+    linkcolor: blue
+    urlcolor: blue
+    keep-tex: true
+lang: zh
+---
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 1. 概述 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 概述
+ARS（Academic Research Skills）将学术论文写作拆解为可编排的工程流程：**研究 → 写作 → 评审 → 修改 → 定稿**。每个阶段都有独立技能、多种工作模式和强制质量关卡。
+
+## 设计原则
+- **分治**：5 个独立技能各司其职，减少单次上下文的混乱
+- **关卡**：Stage 2.5 / 4.5 的完整性检查是强制门禁，不可跳过
+- **人机协同**：每个关键决策点都需用户确认，AI 不代行最终判断
+- **数据隔离**：数据访问级别逐阶段收紧（`RAW → REDACTED → VERIFIED_ONLY`），防止评审环节被未验证信息污染
+
+## 架构总览
+```
+User Input (idea / question / manuscript / draft)
+    │
+    ▼
+┌─────────────────────────────────────────────────────┐
+│               ars-meta (智能路由)                     │
+│  自动分析意图，分派到最合适的子技能                    │
+│                                                      │
+│  "research topic"         → ars-deep-research        │
+│  "write paper"            → ars-academic-paper       │
+│  "review paper"           → ars-reviewer             │
+│  "full pipeline"          → ars-pipeline             │
+└─────────────────────────────────────────────────────┘
+    │
+    ├── ars-deep-research     RAW          (研究阶段)
+    ├── ars-academic-paper    REDACTED     (写作阶段)
+    ├── ars-reviewer          VERIFIED_ONLY(评审阶段)
+    └── ars-pipeline          VERIFIED_ONLY(管线编排)
+```
+
+## 三个入口
+| 入口 | 方式 | 适合场景 |
+|------|------|---------|
+| Meta 路由 | `skill(name="ars-meta")` → 自然语言描述需求 | 不确定从哪开始 |
+| 直接加载子技能 | `skill(name="ars-deep-research")` 等 | 明确知道要哪个环节 |
+| 快捷命令 | `/ars-plan`, `/ars-review` 等 23 条命令 | 快速执行特定操作 |
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 2. 五大技能 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 五大核心技能
+
+## ars-deep-research — 深度研究
+**数据级别**：`RAW` — 可直接访问网络和学术 API
+
+**定位**：将模糊想法转化为结构化的研究基础。整合 PubMed、CrossRef、arXiv、Semantic Scholar、OpenAlex 五个学术搜索源。
+
+### 8 种工作模式
+
+| 模式 | 中文名 | 输出 | 适用场景 |
+|:-----|:-------|:-----|:---------|
+| `quick` | 快速简报 | 500-1.5k 字摘要 | 快速了解新方向 |
+| `full` | 完整研究 | 3k-8k 字 APA 研究报告 | 需要全面报告 |
+| `lit-review` | 文献综述 | 注释文献列表 + 综合评述 | 写综述前梳理文献 |
+| `three-way-scan` | 三方交叉扫描 | WHY/HOW/WHAT 研究空白分析 | 开题前定位空白 |
+| `systematic-review` | 系统综述 | 5k-15k 字 PRISMA 报告 | 系统综述 / Meta 分析 |
+| `fact-check` | 事实核查 | 逐条声明的证据等级验证 | 验证学术声明 |
+| `review` | 质量审查 | 研究成果的质量评估报告 | 评估已有文献 |
+| `socratic` | 苏格拉底引导 | 对话式方向探索 | 研究方向不确定 |
+
+### 对应命令
+```
+/ars-lit-review        # 文献综述
+/ars-systematic-review # 系统综述
+/ars-socratic          # 苏格拉底对话
+/ars-fact-check        # 事实核查
+/ars-review            # 质量审查
+/ars-3w                # 三方交叉扫描
+```
+
+## ars-academic-paper — 学术论文写作
+**数据级别**：`REDACTED` — 在已筛选信息上写作，不直接访问原始网络
+
+**定位**：从大纲到定稿的全写作流程。支持 IMRaD 结构、中英文双语、多引用格式转换（APA/Chicago/MLA/IEEE/Vancouver）。
+
+### 11 种工作模式
+
+| 模式 | 中文名 | 说明 | 适用场景 |
+|:-----|:-------|:-----|:---------|
+| `plan` | 规划引导 | 苏格拉底对话规划论文框架 | 不知道论文怎么写 |
+| `outline-only` | 仅提纲 | 详细大纲 + 证据图谱 | 只要大纲 |
+| `full` | 完整草稿 | 生成 IMRaD 完整论文草稿 | 从零写论文 |
+| `revision` | 修改草稿 | 融合审稿意见的修订 + 逐条回复 | 有审稿意见 |
+| `revision-coach` | 修改指导 | 审稿意见解析 + 策略建议 | 不知道怎么修改 |
+| `rebuttal-audit` | 回复审计 | 审计回复稿覆盖度、语气和证据链 | 提交前最终检查 |
+| `abstract-only` | 摘要生成 | 中英文双语摘要 + 关键词 | 写摘要 |
+| `lit-review` | 综述论文 | 按论文格式撰写文献综述 | 写综述论文 |
+| `format-convert` | 格式转换 | LaTeX/DOCX/PDF/Markdown 互转 | 格式转换 |
+| `citation-check` | 引用核查 | 引用格式和完整性检查 | 检查参考文献 |
+| `disclosure` | AI 声明 | 按期刊要求生成 AI 辅助使用声明 | 投稿前准备 |
+
+### 对应命令
+```
+/ars-plan              # 论文规划
+/ars-abstract          # 写摘要
+/ars-revision          # 修改手稿
+/ars-revision-coach    # 审稿策略指导
+/ars-rebuttal-audit    # 回复稿审计
+/ars-format            # 引用格式转换
+/ars-disclosure        # AI 使用声明
+```
+
+## ars-reviewer — 同行评审
+**数据级别**：`VERIFIED_ONLY` — 只看到经过完整性检查的内容
+
+**定位**：多角度结构化同行评审。模拟主编 + 方法学审稿人 + 领域专家 + 交叉学科审稿人 + 魔鬼代言人，含 0-100 结构化评分。
+
+### 6 种工作模式
+
+| 模式 | 中文名 | 说明 | 适用场景 |
+|:-----|:-------|:-----|:---------|
+| `full` | 完整评审 | 5 份评审报告 + 编辑决定 + 修改路线图 | 对手稿做完整评审 |
+| `quick` | 快速评审 | 主编级快速评估 + 关键问题列表 | 快速检查硬伤 |
+| `guided` | 引导式评审 | 逐问题苏格拉底对话改进 | 逐轮改进论文 |
+| `re-review` | 重新评审 | 修订核查清单 + 遗留问题标识 | 核查修订是否到位 |
+| `methodology-focus`| 方法学专项 | 深度的实验设计和方法学评审 | 重点关注方法学 |
+| `calibration` | 校准模式 | FNR/FPR/AUC 评审准确度测量 | 校准评审标准 |
+
+### 评分标准
+
+| 分数 | 决定 |
+|:----|:-----|
+| ≥ 80 | Accept（接受） |
+| 65-79 | Minor Revision（小修） |
+| 50-64 | Major Revision（大修） |
+| < 50 | Reject（拒稿） |
+
+### 对应命令
+```
+/ars-reviewer     # 完整评审
+/ars-review       # 快速质量评估
+/ars-calibrate    # 校准评审器
+```
+
+## ars-pipeline — 管线编排
+**数据级别**：`VERIFIED_ONLY` — 编排者视角，协调所有子技能
+
+**定位**：将前 4 个技能编排为 10 阶段端到端管线。每个阶段结束后有质量门禁和用户确认检查点。
+```
+skill(name="ars-pipeline")
+# 或
+/ars-full  # 一步启动完整管线
+```
+
+## ars-meta — 智能路由
+**定位**：分析用户自然语言输入，自动分发到最合适的子技能。
+```
+skill(name="ars-meta")
+```
+路由规则：
+
+| 用户输入 | 路由到 |
+|:---------|:-------|
+| Full pipeline / complete paper | `ars-pipeline` |
+| Research topic / literature review | `ars-deep-research` |
+| Write paper / draft manuscript | `ars-academic-paper` |
+| Review paper / peer review | `ars-reviewer` |
+| Ambiguous | `ars-pipeline`（编排者引导） |
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 3. 10 阶段管线 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 10 阶段管线详解
+从 idea 到终稿的完整流程。每个阶段产出特定工件，经过门禁后才能进入下一阶段。
+
+## 阶段总览
+
+![10-Stage Pipeline Overview](ars-pipeline-flow.png)
+
+## Stage 1：RESEARCH（深度研究）
+**投入**：用户的研究想法 / 问题 / 主题
+
+**产出**：
+
+- RQ Brief（研究问题简述）
+- Methodology Blueprint（方法蓝图）
+- Annotated Bibliography（注释文献列表，S2 验证）
+- Synthesis Report（综合报告）
+- INSIGHT Collection（关键洞察集合）
+
+**用户决策 🧑**：确认 RQ Brief + Methodology Blueprint
+
+**质量检查**：
+
+- S2 API Tier-0 验证（Levenshtein ≥ 0.70）
+- 证据层级分级（meta-analysis > RCT > cohort > case）
+- 反谄媚评分（魔鬼代言人，1-5 分，≥ 4 才让步）
+- 文献语料优先流程（如用户提供 Material Passport）
+
+## Stage 2：WRITE（论文写作）
+**投入**：Stage 1 的研究产出
+
+**产出**：
+
+- Paper Configuration Record
+- Outline（论文大纲）
+- Argument Map（论证地图）
+- Draft Text（IMRaD 草稿）
+- Bilingual Abstract（中英文摘要）
+- Figures + Captions（图表）
+- Citation List（引用列表）
+
+**用户决策 🧑**：确认大纲后才能开始草稿
+
+**质量检查**：
+
+- 反泄漏协议（unsupported fill → `[MATERIAL GAP]` 标记）
+- VLM 图表验证（10 点 APA 检查清单，最多 2 轮优化）
+- 风格校准 vs 用户声音
+- 与 Stage 1 可并行执行的子任务
+
+## Stage 2.5：INTEGRITY（完整性检查）✓
+**门禁性质**：强制自动检查 + 用户确认。不可跳过。
+
+**7 维度 AI 失败模式检查（M1-M7）**：
+
+| 编号 | 模式 | 说明 |
+|:-----|:-----|:------|
+| M1 | 实现 bug 通过自我评审 | 代码/分析有 bug 但 AI 未发现 |
+| M2 | 幻觉引用 | 引用的文献不存在 |
+| M3 | 幻觉实验结果 | 结果与实验不匹配 |
+| M4 | 捷径依赖 | AI 走捷径而非正确路径 |
+| M5 | bug 伪装为创新 | 实现 bug 被包装成新洞察 |
+| M6 | 方法学造假 | 声称用了没做的方法 |
+| M7 | 早期思维锁定 | 早期阶段的结论锁定后续方向 |
+
+**产出**：
+
+- Material Passport（Schema 9，必需）
+- Claim Verification Report（抽样 30%，至少 10 条）
+- Data Provenance Audit
+
+**用户确认 ✓**：审核 Integrity Report（PASS/FAIL）
+
+**失败处理**：FAIL → 返回 Stage 2 修改（最多 3 轮重试）
+
+## Stage 3：REVIEW（同行评审）
+**投入**：通过 2.5 的稿件
+
+**产出**：
+
+- 5 份评审报告（EIC + R1 方法学 + R2 领域 + R3 交叉学科 + 魔鬼代言人）
+- Editorial Decision（Accept / Minor / Major / Reject）
+- Revision Roadmap（修改路线图）
+- Sprint Contract（Schema 13，full/methodology-focus 模式必需）
+
+**用户决策 🧑**：用户审核编辑决定
+
+**质量检查**：
+
+- 让步阈值协议（DA 反驳评分 1-5，低于 4 不让步）
+- 攻击强度在修订中保留
+- 只读约束（不引入新声明）
+- 可选跨模型 DA 评审（`ARS_CROSS_MODEL`）
+
+## Stage 3→4：Revision Coaching（修改指导）
+**投入**：Stage 3 的评审报告
+
+**方式**：与 EIC 的苏格拉底式对话
+
+**上限**：最多 8 轮，用户可以说"直接修改"跳过
+
+**用户决策 🧑**：确认修改策略
+
+## Stage 4：REVISE（修改稿件）
+**投入**：评审意见 + 修改策略
+
+**产出**：
+
+- Point-by-Point Response（逐条回复）
+- Revised Draft（修订稿）
+- Delta Report（变更记录 + 原因）
+
+**用户决策 🧑**：确认修改内容
+
+**质量检查**：分数轨迹追踪（修订不倒退任何维度的评分）
+
+## Stage 3'：RE-REVIEW（重新评审）
+**投入**：修订稿
+
+**产出**：
+
+- Revision Response Checklist
+- Residual Issues（残留问题列表）
+- New Decision（Accept / Minor / Major）
+- R&R Traceability Matrix（Schema 11）
+
+**用户决策 🧑**：审核复核决定
+
+**结果分支**：
+
+- Accept / Minor → 进入 Stage 4.5
+- Major → 进入 Residual Coaching（最多 5 轮）→ Stage 4'
+
+**硬上限**：全流程最多 1 轮 RE-REVISE，即合计最多 **2 次修订循环**
+
+## Stage 4.5：FINAL INTEGRITY（最终完整性检查）✓
+**门禁性质**：强制。零容忍。重新执行 7 维度 M1-M7 深度检查。
+
+**规则**：
+
+- Stage 2.5 中标记为 `SUSPECTED` 的项目必须在本次全部 `CLEAR` 或被用户 Override
+- 100% 声明采样核查（而非 30% 抽样）
+
+**产出**：
+
+- Updated Material Passport（`verification_status: VERIFIED`）
+- Claim Verification Report（final-check mode）
+
+**用户确认 ✓**：审核 Final Integrity Report
+
+## Stage 4→5：CLAIM-AUDIT（声明审计，可选）
+**触发**：环境变量 `ARS_CLAIM_AUDIT=1`
+
+**定位**：逐条声明与引用的对齐审计。读取写作者的 `claim_intent_manifests[]`（预承诺基线）。
+
+**产出**：`claim_audit_results[]` + `claim_drifts[]` + `uncited_assertions[]`
+
+**5 类 HIGH-WARN 标注**：
+
+- CLAIM-NOT-SUPPORTED（声明无引用支持）
+- NEGATIVE-CONSTRAINT-VIOLATION（负面约束违反）
+- FABRICATED-REFERENCE（引用不存在）
+- ANCHORLESS（声明无锚点）
+- CONSTRAINT-VIOLATION-UNCITED（未引用的约束违反）
+
+**门禁**：Stage 5 的 formatter 遇到未解决的 HIGH-WARN 将拒绝输出
+
+## Stage 5：FINALIZE（定稿输出）
+**用户决策 🧑**：选择输出格式
+
+- Markdown（默认）
+- DOCX（需 Pandoc）
+- LaTeX（用户确认）
+- PDF（需 tectonic）
+
+**自动生成**：AI Disclosure Statement（按目标期刊／会议模板）
+
+**终端硬门禁**（v3.10+）：
+
+- HIGH-WARN 注解未解决 → formatter REFUSE
+- `severity=HIGH-BLOCK` 终端策略令牌 → 拒绝输出
+
+## Stage 6：PROCESS SUMMARY（流程总结）
+**产出**：
+
+- Paper Creation Process Record（MD + PDF）
+- AI Self-Reflection Report（让步率、谄媚风险、健康警报、失败模式审计日志）
+- Score Trajectory Visualization（评分轨迹可视化）
+- Collaboration Depth Chapter（协作深度报告）
+
+**用户决策 🧑**：确认最终语言 + 协作质量评审
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 4. 实用路径 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 实用路径指南
+根据你的具体需求，选择不同的使用路径。
+
+## 路径 A：完整管线（Idea 到终稿一步到位）
+适合有明确研究想法、想要 AI 全程深度辅助的场景。
+```python
+# 方式一：直接启动完整管线
+/ars-full
+# 方式二：分步启动（更细粒度的控制）
+skill(name="ars-pipeline")
+```
+整个流程自动推进，但每个决策点都会暂停等待用户确认：
+
+1. **RSEARCH** → 确认 RQ Brief
+2. **WRITE** → 确认大纲
+3. **INTEGRITY** → 确认检查报告
+4. **REVIEW** → 确认评审结果（Accept / Minor / Major / Reject）
+5. **Coaching** → 确认修改策略
+6. **REVISE** → 确认修改内容
+7. **RE-REVIEW** → 确认复核结果
+8. **FINAL INTEGRITY** → 确认最终检查
+9. **FINALIZE** → 选择输出格式
+10. **SUMMARY** → 确认最终语言
+
+**预估 Token**：完整管线（15k 词论文）约 150k-250k tokens，费用约 $4-6
+
+## 路径 B：分阶段手动推进
+适合想完全掌控进度、只使用某几个阶段的场景。
+
+### 场景 1：只想做文献调研
+```python
+/ars-lit-review
+# 或
+/ars-systematic-review   # 需要 PRISMA 规范
+/ars-3w                   # 快速定位研究空白
+```
+
+### 场景 2：有草稿想评审和修改
+```python
+# 第 1 步：评审
+/ars-reviewer
+# 评估完成后选择 full 模式
+# 第 2 步：修改策略（需要指导时）
+/ars-revision-coach
+# 第 3 步：实际修改
+/ars-revision
+# 第 4 步：审计回复稿（提交前）
+/ars-rebuttal-audit
+# 第 5 步：最终格式和声明
+/ars-format
+/ars-disclosure
+```
+
+### 场景 3：从空白开始写论文
+```python
+# 第 1 步：规划结构
+/ars-plan
+# 第 2 步：写摘要（如果先需要摘要）
+/ars-abstract
+# 第 3 步：启动完整写作
+skill(name="ars-academic-paper")
+# 选择 full 模式
+# 第 4 步：写完后评审
+/ars-reviewer
+```
+
+### 场景 4：只有几百字想法想快速验证
+```python
+# 跳过研究阶段，直接规划
+/ars-plan
+# 或加载 meta 技能用自然语言描述
+skill(name="ars-meta")
+# "我有个想法关于XXX，帮我评估一下可行性"
+```
+
+## 路径 C：Meta 引导式
+适合不确定从哪开始的用户。
+```python
+skill(name="ars-meta")
+```
+Meta 会自动分析你的输入并路由：
+
+| 你说 | 路由到 |
+|:-----|:-------|
+| "帮我查一下XXX的最新进展" | `ars-deep-research` |
+| "我想写一篇关于XXX的论文" | `ars-academic-paper` |
+| "帮我 review 这篇 manuscript" | `ars-reviewer` |
+| "从零开始到定稿" | `ars-pipeline` |
+
+## 路径 D：快速命令直达
+适合有明确目标、不想走完整交互流程的老手。
+```
+# 研究类
+/ars-lit-review          # 文献综述
+/ars-systematic-review   # PRISMA 系统综述
+/ars-3w                  # 三方扫描研究空白
+/ars-socratic            # 苏格拉底对话探索方向
+/ars-fact-check          # 事实核查
+# 写作类
+/ars-plan                # 论文规划
+/ars-abstract            # 写摘要
+/ars-revision            # 修改手稿
+/ars-revision-coach      # 修改策略指导
+/ars-rebuttal-audit      # 回复稿审计
+/ars-format              # 引用格式转换
+/ars-disclosure          # AI 使用声明
+# 评审类
+/ars-reviewer            # 完整同行评审
+/ars-review              # 快速质量评估
+/ars-calibrate           # 校准评审器
+# 管线类
+/ars-full                # 端到端完整管线
+# 技能直达（直接加载指定技能）
+/ars-deep-research       # 加载深度研究技能
+/ars-academic-paper      # 加载学术论文技能
+/ars-reviewer            # 加载评审技能
+/ars-meta                # 加载智能路由
+/ars-pipeline            # 加载管线编排
+# 实用工具
+/ars-mark-read           # 标记 advisory 为已知
+/ars-unmark-read         # 取消标记
+/ars-cache-invalidate    # 清除验证缓存
+```
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 5. 数据与验证 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 数据访问与验证体系
+
+## 数据隔离级别
+每个技能声明自己的 `data_access_level`，确保信息在不同阶段间正确流动：
+```
+RAW ────────── REDACTED ──────── VERIFIED_ONLY
+│                 │                    │
+deep-research   academic-paper    reviewer / pipeline
+(可访问网络API)  (只处理已筛选信息)   (只看到通过完整性检查的内容)
+```
+**规则**：
+
+- `RAW`：消费第一层数据（任意来源，可能带对抗性输入）
+- `REDACTED`：在已筛选/脱敏材料上操作，不额外获取原始数据
+- `VERIFIED_ONLY`：只在上游完整性检查通过后运行
+
+## Material Passport（材料护照）
+管线中的核心数据契约，Schema 9 格式的 YAML 文件。跨阶段传递以下信息：
+
+- `literature_corpus[]`（可选）用户预筛选的文献语料
+- `verification_status`（`UNVERIFIED → VERIFIED`）
+- `repro_lock`（可复现性声明）
+- `claim_audit_results[]`（声明审计结果）
+
+### 文献语料输入（v3.6.4+）
+用户可以在启动 ARS 之前，用适配器将自有文献库（Zotero/Obsidian/文件夹）转为 Material Passport：
+```
+User Corpus ──→ Adapter ──→ passport.yaml (literature_corpus[])
+                                │
+                          ARS Phase 1 agents
+                          (bibliography_agent / literature_strategist_agent)
+```
+内置适配器：`scripts/adapters/{folder_scan,zotero,obsidian}.py`
+
+## 验证缓存系统
+管线验证默认启用持久化缓存（SQLite），避免重复验证。
+
+| 命令 | 作用 |
+|:-----|:------|
+| `/ars-mark-read` | 将 advisory 发现标记为"已读/已接受"，不再阻塞管线 |
+| `/ars-unmark-read` | 取消已读标记，重新触发验证 |
+| `/ars-cache-invalidate` | 清除整个验证缓存 |
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 6. Token 预算 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# Token 预算参考
+
+| 任务类型 | 预估 Token | 预估费用（USD） |
+|:---------|:-----------|:----------------|
+| 完整管线（15k 词论文） | ~150k-250k | $4-6 |
+| 单个技能（深度研究 full） | ~50k-100k | $1-3 |
+| 系统综述 | ~80k-150k | $2-4 |
+| 文献综述 | ~30k-60k | $0.5-1.5 |
+| 同行评审 | ~40k-80k | $1-2 |
+| 快速任务（格式转换） | ~5k-15k | $0.1-0.3 |
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- 7. 版本记录 -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+# 版本记录
+
+| 版本 | 日期 | 说明 |
+|:-----|:-----|:------|
+| 3.14.0-oc | 2026-07 | 同步上游 v3.14.0：4 个新技能直达命令，23 条命令 |
+| 3.12.1-oc | 2026-06 | 完整 OpenCode 移植，19 条命令，27 种模式 |
+| 3.9.4.2-oc | 2026-05 | 初始 OpenCode 移植，13 条命令，25 种模式 |
+
