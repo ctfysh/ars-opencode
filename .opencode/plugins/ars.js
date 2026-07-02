@@ -22,7 +22,10 @@ function loadPluginConfig() {
   }
 }
 
-export default () => ({
+// Named export — required by OpenCode plugin system.
+// Plugin loader looks for named exports matching the Plugin signature,
+// not default exports of bare functions.
+export const ArsPlugin = async({ client, directory }) => ({
   config: async (config) => {
     const pluginConfig = loadPluginConfig();
 

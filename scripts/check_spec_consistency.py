@@ -61,7 +61,7 @@ def check_relative_markdown_links(rel_path: str) -> None:
 def check_mode_registry() -> None:
     rel_path = "MODE_REGISTRY.md"
     text = read(rel_path)
-    expect_contains(rel_path, "Last updated: v3.12.1 (2026-06-15)")
+    expect_contains(rel_path, "Last updated: v3.14.0 (2026-07-02)")
     for heading in (
         "## deep-research (8 modes)",
         "## academic-paper (11 modes)",
@@ -75,7 +75,7 @@ def check_claude_md() -> None:
     rel_path = ".claude/CLAUDE.md"
     expect_contains(rel_path, "integrity check (Stage 2.5)")
     expect_contains(rel_path, "final integrity check (Stage 4.5)")
-    expect_contains(rel_path, "**Suite version**: 3.12.1")
+    expect_contains(rel_path, "**Suite version**: 3.14.0")
     for forbidden in (
         "6th independent reviewer",
         "Peer review gains 6th independent reviewer",
@@ -278,8 +278,8 @@ def check_readme_sections() -> None:
     rel_path = "README.md"
     text = read(rel_path)
 
-    expect_contains(rel_path, "version-v3.12.1-blue")
-    expect_contains(rel_path, "releases/tag/v3.12.1")
+    expect_contains(rel_path, "version-v3.14.0-blue")
+    expect_contains(rel_path, "releases/tag/v3.14.0")
     expect_contains(rel_path, "### v3.12.0 (2026-06-08)")
     expect_contains(rel_path, "### v3.11.1 (2026-06-06)")
     expect_contains(rel_path, "### v3.11.0 (2026-06-04)")
@@ -309,10 +309,10 @@ def check_readme_sections() -> None:
         "#### Deep Research (8 modes)",
         "#### Academic Paper (11 modes)",
         "#### Academic Paper Reviewer (6 modes)",
-        "### Deep Research (v2.10.0)",
+        "### Deep Research (v2.11.0)",
         "### Academic Paper (v3.2.0)",
         "### Academic Paper Reviewer (v1.10.0)",
-        "### Academic Pipeline (v3.12.1)",
+        "### Academic Pipeline (v3.14.0)",
     ):
         if heading not in text:
             fail(f"{rel_path}: missing heading {heading!r}")
@@ -361,8 +361,8 @@ def check_readme_ja_sections() -> None:
     rel_path = "README.ja-JP.md"
     text = read(rel_path)
 
-    expect_contains(rel_path, "version-v3.12.1-blue")
-    expect_contains(rel_path, "releases/tag/v3.12.1")
+    expect_contains(rel_path, "version-v3.14.0-blue")
+    expect_contains(rel_path, "releases/tag/v3.14.0")
     expect_contains(rel_path, "### v3.12.0 (2026-06-08)")
     expect_contains(rel_path, "### v3.11.1 (2026-06-06)")
     expect_contains(rel_path, "### v3.11.0 (2026-06-04)")
@@ -393,10 +393,10 @@ def check_readme_ja_sections() -> None:
         "#### Academic Paper（11 モード）",
         "#### Academic Paper Reviewer（6 モード）",
         "#### Academic Pipeline（オーケストレーター）",
-        "### Deep Research（v2.10.0）",
+        "### Deep Research（v2.11.0）",
         "### Academic Paper（v3.2.0）",
         "### Academic Paper Reviewer（v1.10.0）",
-        "### Academic Pipeline（v3.12.1）",
+        "### Academic Pipeline（v3.14.0）",
     ):
         if heading not in text:
             fail(f"{rel_path}: missing heading {heading!r}")
@@ -416,6 +416,71 @@ def check_readme_ja_sections() -> None:
     check_relative_markdown_links(rel_path)
 
 
+def check_readme_ko_sections() -> None:
+    """Symmetric coverage of README.ko-KR.md added with Korean localization.
+
+    Korean typography uses ASCII parentheses, so the release-block headings match
+    the English / ja-JP convention verbatim (NOT the full-width zh-CN/zh-TW form).
+    Localized mode headings use ASCII parens + "N개 모드"; skill-detail headings
+    reuse the English ASCII-paren form. Mode-section inner-content guards are
+    deliberately omitted here, mirroring check_readme_ja_sections — the #171
+    schema-driven refactor will fold the locales together, so an extract_section
+    mirror added now would be discarded by it.
+    """
+    rel_path = "README.ko-KR.md"
+    text = read(rel_path)
+
+    expect_contains(rel_path, "version-v3.14.0-blue")
+    expect_contains(rel_path, "releases/tag/v3.14.0")
+    expect_contains(rel_path, "### v3.14.0 (2026-07-02)")
+    expect_contains(rel_path, "### v3.12.0 (2026-06-08)")
+    expect_contains(rel_path, "### v3.11.1 (2026-06-06)")
+    expect_contains(rel_path, "### v3.11.0 (2026-06-04)")
+    expect_contains(rel_path, "### v3.10.0 (2026-06-01)")
+    expect_contains(rel_path, "### v3.9.4.2 (2026-05-19)")
+    expect_contains(rel_path, "### v3.9.4.1 (2026-05-19)")
+    expect_contains(rel_path, "### v3.9.4 (2026-05-18)")
+    expect_contains(rel_path, "### v3.9.1 (2026-05-18)")
+    expect_contains(rel_path, "### v3.9.0 (2026-05-17)")
+    expect_contains(rel_path, "### v3.8.0 (2026-05-16)")
+    expect_contains(rel_path, "### v3.7.0 (2026-05-05)")
+    expect_contains(rel_path, "### v3.6.8 (2026-05-03)")
+    expect_contains(rel_path, "### v3.6.7 (2026-04-30)")
+    expect_contains(rel_path, "### v3.6.5 (2026-04-27)")
+    expect_contains(rel_path, "### v3.6.4 (2026-04-25)")
+    expect_contains(rel_path, "### v3.6.3 (2026-04-23)")
+    expect_contains(rel_path, "### v3.6.2 (2026-04-23)")
+    expect_contains(rel_path, "### v3.5.1 (2026-04-22)")
+    expect_contains(rel_path, "### v3.5.0 (2026-04-21)")
+    expect_contains(rel_path, "### v3.4.0 (2026-04-20)")
+    expect_contains(rel_path, "### v3.3.6 (2026-04-15)")
+    expect_contains(rel_path, "### v3.3.5 (2026-04-15)")
+    expect_contains(rel_path, "### v3.3.4 (2026-04-15)")
+    expect_contains(rel_path, "### v3.3.3 (2026-04-15)")
+    expect_contains(rel_path, "### v3.3.2 (2026-04-15)")
+    for heading in (
+        "#### Deep Research (8개 모드)",
+        "#### Academic Paper (11개 모드)",
+        "#### Academic Paper Reviewer (6개 모드)",
+        "#### Academic Pipeline (오케스트레이터)",
+        "### Deep Research (v2.11.0)",
+        "### Academic Paper (v3.2.0)",
+        "### Academic Paper Reviewer (v1.10.0)",
+        "### Academic Pipeline (v3.14.0)",
+    ):
+        if heading not in text:
+            fail(f"{rel_path}: missing heading {heading!r}")
+
+    for forbidden in (
+        "6th independent reviewer",
+        "Peer review gains 6th independent reviewer",
+    ):
+        expect_absent(rel_path, forbidden)
+
+    expect_contains(rel_path, "DOCX (가능한 경우 Pandoc 경유)")
+    check_relative_markdown_links(rel_path)
+
+
 ZH_README_CONFIGS = (
     {
         "rel_path": "README.zh-TW.md",
@@ -423,10 +488,10 @@ ZH_README_CONFIGS = (
             "#### Deep Research（深度研究，8 種模式）",
             "#### Academic Paper（學術論文撰寫，11 種模式）",
             "#### Academic Paper Reviewer（論文審查，6 種模式）",
-            "### Deep Research (v2.10.0)",
+            "### Deep Research (v2.11.0)",
             "### Academic Paper (v3.2.0)",
             "### Academic Paper Reviewer (v1.10.0)",
-            "### Academic Pipeline (v3.12.1)",
+            "### Academic Pipeline (v3.14.0)",
         ),
         "paper_start": "#### Academic Paper（學術論文撰寫，11 種模式）",
         "reviewer_start": "#### Academic Paper Reviewer（論文審查，6 種模式）",
@@ -440,10 +505,10 @@ ZH_README_CONFIGS = (
             "#### Deep Research（深度研究，8 种模式）",
             "#### Academic Paper（学术论文撰写，11 种模式）",
             "#### Academic Paper Reviewer（论文审查，6 种模式）",
-            "### Deep Research (v2.10.0)",
+            "### Deep Research (v2.11.0)",
             "### Academic Paper (v3.2.0)",
             "### Academic Paper Reviewer (v1.10.0)",
-            "### Academic Pipeline (v3.12.1)",
+            "### Academic Pipeline (v3.14.0)",
         ),
         "paper_start": "#### Academic Paper（学术论文撰写，11 种模式）",
         "reviewer_start": "#### Academic Paper Reviewer（论文审查，6 种模式）",
@@ -459,8 +524,8 @@ def check_readme_zh_sections() -> None:
         rel_path = config["rel_path"]
         text = read(rel_path)
 
-        expect_contains(rel_path, "version-v3.12.1-blue")
-        expect_contains(rel_path, "releases/tag/v3.12.1")
+        expect_contains(rel_path, "version-v3.14.0-blue")
+        expect_contains(rel_path, "releases/tag/v3.14.0")
         expect_contains(rel_path, "### v3.12.0（2026-06-08）")
         expect_contains(rel_path, "### v3.11.1（2026-06-06）")
         expect_contains(rel_path, "### v3.11.0（2026-06-04）")
@@ -637,6 +702,7 @@ def main() -> int:
     check_readme_sections()
     check_readme_zh_sections()
     check_readme_ja_sections()
+    check_readme_ko_sections()
     check_setup_docs()
     check_docx_contract()
     check_reference_docs()

@@ -1,6 +1,6 @@
 {
   "name": "academic-research-skills",
-  "version": "3.12.1-oc",
+  "version": "3.14.0-oc",
   "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication",
   "skills": {
     "ars-meta": "skills/ars-meta/SKILL.md",
@@ -28,7 +28,11 @@
     "ars-mark-read": "commands/ars-mark-read.md",
     "ars-rebuttal-audit": "commands/ars-rebuttal-audit.md",
     "ars-revision-coach": "commands/ars-revision-coach.md",
-    "ars-unmark-read": "commands/ars-unmark-read.md"
+    "ars-unmark-read": "commands/ars-unmark-read.md",
+    "ars-academic-paper": "commands/ars-academic-paper.md",
+    "ars-deep-research": "commands/ars-deep-research.md",
+    "ars-meta": "commands/ars-meta.md",
+    "ars-pipeline": "commands/ars-pipeline.md"
   },
   "init": "hooks/ars-init.md"
 }

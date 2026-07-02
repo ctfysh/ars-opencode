@@ -1,8 +1,8 @@
 # ARS OpenCode — Master Routing
 
-**ARS** provides academic research skills for OpenCode. 5 skills, 19 commands.
+**ARS** provides academic research skills for OpenCode. 5 skills, 23 commands.
 
-**Upstream:** v3.12.1 (Imbad0202/academic-research-skills)
+**Upstream:** v3.14.0 (Imbad0202/academic-research-skills)
 
 ## Skills
 

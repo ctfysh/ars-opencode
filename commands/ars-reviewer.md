@@ -1,6 +1,6 @@
 # ars-reviewer
 
-Run a full multi-perspective peer review (EIC + 3 reviewers + Devil's Advocate).
+Academic Paper Reviewer — multi-perspective peer review.
 
 ## Execution
 
@@ -12,6 +12,6 @@ skill(name="ars-reviewer")
 task(
   category="ultrabrain",
   load_skills=["ars-reviewer"],
-  prompt="Run academic-paper-reviewer full mode. Assemble the review panel (EIC + R1/R2/R3 + Devil's Advocate)..."
+  prompt="The user invoked /ars-reviewer. Ask which mode they want: full (EIC + R1/R2/R3 + Devil's Advocate), quick (rapid assessment), guided (Socratic improvement), methodology-focus, re-review, or calibration. Then dispatch accordingly."
 )
 ```
