@@ -104,7 +104,7 @@ jobs:
           shopt -s globstar nullglob
           ARS_VERSION=$(grep -m1 -oE 'v[0-9]+\.[0-9]+\.[0-9]+' README.md | head -1)
           if [[ -z "$ARS_VERSION" ]]; then
-            ARS_VERSION="v3.9.4.2-oc"
+            ARS_VERSION="v3.14.0"
           fi
           for f in shared/contracts/reviewer/*.json; do
             python3 scripts/check_sprint_contract.py "$f" --ars-version "${ARS_VERSION}"

@@ -299,7 +299,7 @@ task(
 ```json
 {
   "name": "academic-research-skills",
-  "version": "3.9.4.2-oc",
+  "version": "3.9.4.2",
   "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication",
   "skills": {
     "ars-meta": "skills/ars-meta/SKILL.md",

@@ -114,7 +114,7 @@ EOF
 ```json
 {
   "name": "academic-research-skills",
-  "version": "3.9.4.2-oc",
+  "version": "3.9.4.2",
   "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication",
   "skills": {
     "ars-meta": "skills/ars-meta/SKILL.md",
@@ -193,7 +193,7 @@ Write to `/tmp/ars-opencode/.opencode/CLAUDE.md`.
 ```markdown
 # Academic Research Skills for OpenCode
 
-[![Version](https://img.shields.io/badge/version-v3.9.4.2-oc-blue)](https://github.com/your-org/ars-opencode)
+[![Version](https://img.shields.io/badge/version-v3.9.4.2-blue)](https://github.com/your-org/ars-opencode)
 
 A comprehensive suite of OpenCode skills for academic research, covering the full pipeline from research to publication.
 
