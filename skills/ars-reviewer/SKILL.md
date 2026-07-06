@@ -1,3 +1,40 @@
+---
+name: ars-reviewer
+description: Academic Paper Reviewer — multi-perspective peer review with 0-100 rubrics
+version: 1.10.0 (upstream)
+status: active
+data_access_level: verified_only
+task_type: open-ended
+related_skills:
+  - ars-academic-paper
+  - ars-pipeline
+modes:
+  - name: full
+    category: ultrabrain
+    description: EIC + R1/R2/R3 + Devil's Advocate multi-perspective review
+  - name: quick
+    category: deep
+    description: Rapid assessment
+  - name: guided
+    category: deep
+    description: Socratic improvement guidance
+  - name: methodology-focus
+    category: deep
+    description: Methodology-focused review
+  - name: re-review
+    category: ultrabrain
+    description: Verify revisions
+  - name: calibration
+    category: ultrabrain
+    description: Calibrate against gold set
+triggers:
+  - "review this paper"
+  - "peer review"
+  - "re-review"
+  - "calibrate"
+  - "methodology review"
+---
+
 # ars-reviewer
 
 OpenCode ported skill: Academic Paper Reviewer — multi-perspective peer review.

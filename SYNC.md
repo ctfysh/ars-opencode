@@ -34,7 +34,7 @@
 6. Verify:
    ```bash
    python3 -m pytest scripts/ -v
-   python3 scripts/check_skippable.py  # OpenCode-specific lint
+   python3 scripts/check_opencode_plugin.py  # OpenCode-specific lint
    ```
 
 7. Commit and PR:

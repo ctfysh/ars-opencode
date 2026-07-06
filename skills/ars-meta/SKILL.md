@@ -1,3 +1,22 @@
+---
+name: ars-meta
+description: Auto-routes user intent to the correct ARS sub-skill (full pipeline, research, writing, or review)
+status: active
+triggers:
+  - "write a research paper"
+  - "full pipeline"
+  - "start research"
+  - "research topic"
+  - "literature review"
+  - "find papers"
+  - "write paper"
+  - "draft manuscript"
+  - "review paper"
+  - "peer review"
+  - "quick brief"
+  - "fact check"
+---
+
 # ars-meta: ARS Router Skill
 
 Auto-routes user intent to the correct ARS sub-skill.

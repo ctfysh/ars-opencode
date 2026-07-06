@@ -8,3 +8,30 @@ build/
 *.log
 .venv/
 venv/
+
+# Claude Code specific (not used in OpenCode)
+.claude/
+.claude-plugin/
+
+# Root-level CC SKILL.md files from upstream (creates dual-entry confusion)
+# The OpenCode entry points are at skills/ars-*/SKILL.md
+deep-research/SKILL.md
+academic-paper/SKILL.md
+academic-paper-reviewer/SKILL.md
+academic-pipeline/SKILL.md
+
+# Upstream design docs synced from academic-research-skills
+# OpenCode-specific specs go in docs/superpowers/specs/
+docs/design/
+
+# Temporary / build artifacts
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+*.log
+.venv/
+venv/

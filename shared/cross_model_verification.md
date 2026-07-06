@@ -25,7 +25,7 @@ A stress test of 68 AI-generated citations found 31% had problems — and all pa
 
 | Model | API ID | Provider | Best For |
 |-------|--------|----------|----------|
-| Claude (session model) | _(inherited Claude Code session model — e.g., Fable 5)_ | Anthropic | Primary model (default for all ARS skills) |
+| Claude (session model) | _(inherited session model — e.g., Fable 5)_ | Anthropic | Primary model (default for all ARS skills) |
 | GPT-5.5 | `gpt-5.5` | OpenAI | Cross-verification — recommended balance (supports `xhigh` reasoning) |
 | GPT-5.5 Pro | `gpt-5.5-pro` | OpenAI | Cross-verification — strongest reasoning (premium pricing: ~6× GPT-5.5) |
 | Gemini 3.1 Pro | `gemini-3.1-pro-preview` | Google | Cross-verification — strong at factual verification |
@@ -50,7 +50,7 @@ Using two non-Anthropic models as primary+verifier is possible but not tested wi
 
 ### Prerequisites
 
-You need API keys from at least one additional provider. ARS itself runs inside Claude Code, so Claude is always available as the primary model.
+You need API keys from at least one additional provider. ARS itself runs inside OpenCode (ported from Claude Code), so Claude is always available as the primary model.
 
 ### Step 1: Get API Keys
 
@@ -96,7 +96,7 @@ Then reload: `source ~/.zshrc`
 
 ### Step 3: Verify Setup
 
-In Claude Code, you can test by asking:
+In OpenCode, you can test by asking:
 ```
 Check if cross-model verification is available for ARS
 ```

@@ -311,8 +311,8 @@ timeline
            : Schema 13.1 + writer_full / evaluator_full templates
            : two-phase orchestration in academic-paper full mode (Phase 4a/4b + 6a/6b)
            : SC-* mode-gating in check_sprint_contract.py
-    v3.7.0 : Claude Code plugin packaging
-           : .claude-plugin/{plugin,marketplace}.json + skills/ symlinks
+     v3.7.0 : Upstream Claude Code plugin packaging (not ported to this repo)
+            : .claude-plugin/{plugin,marketplace}.json + skills/ symlinks (upstream)
            : 10 slash commands (commands/ars-*.md, model pinned opus/sonnet, no haiku)
            : 3 plugin agents (agents/, byte-identical copies of v3.6.7-hardened
            :   source — mirror-sync lint since #413, model: inherit)

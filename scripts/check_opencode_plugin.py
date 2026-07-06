@@ -56,19 +56,14 @@ def main():
         cmd_files = sorted(glob.glob(os.path.join(commands_dir, "*.md")))
         check(len(cmd_files) > 0, f"commands/ has markdown files ({len(cmd_files)} found)")
 
-    # 3. hooks/hooks.json
-    hooks_json = os.path.join(REPO_ROOT, "hooks", "hooks.json")
-    check(os.path.isfile(hooks_json), "hooks/hooks.json exists")
-
-    if os.path.isfile(hooks_json):
-        try:
-            with open(hooks_json) as f:
-                data = json.load(f)
-            check("hooks" in data, "hooks/hooks.json has 'hooks' key")
-            check(len(data.get("hooks", {})) > 0,
-                  f"hooks/hooks.json defines hooks: {list(data['hooks'].keys())}")
-        except json.JSONDecodeError as e:
-            check(False, f"hooks/hooks.json is valid JSON: {e}")
+    # 3. hooks/ars-init.md (OpenCode session init hook)
+    ars_init = os.path.join(REPO_ROOT, "hooks", "ars-init.md")
+    check(os.path.isfile(ars_init), "hooks/ars-init.md exists")
+    if os.path.isfile(ars_init):
+        with open(ars_init) as f:
+            content = f.read()
+        check(len(content.strip()) > 50,
+              f"hooks/ars-init.md has meaningful content ({len(content.strip())} chars)")
 
     # Summary
     print(f"\n{'=' * 40}")

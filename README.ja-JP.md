@@ -12,11 +12,10 @@
 **30秒でインストール**（OpenCode CLI / VS Code / JetBrains、v3.7.0+）:
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+git clone https://github.com/Imbad0202/academic-research-skills.git
 ```
 
-その後、`/ars-plan` を試してソクラテス式対話で論文構成を整理するか、前提条件と従来のシンボリックリンク方式については [クイックインストール](#クイックインストール) を参照してください。
+その後、OpenCode で `skill(name="ars-meta")` を試すか、前提条件については [クイックインストール](#クイックインストール) を参照してください。
 
 > **AI はあなたの副操縦士であり、操縦士ではありません。** このツールはあなたの代わりに論文を書きません。参考文献の探索、引用のフォーマット、データ検証、論理的整合性チェックといった泥臭い作業を引き受けることで、本当に頭を使う必要のある部分 — 問いの定義、手法の選択、データの意味の解釈、「私はこう主張する」に続く文を書くこと — にあなたが集中できるようにします。
 >
@@ -47,23 +46,20 @@ v3.3 は [**PaperOrchestra**](https://arxiv.org/abs/2604.05018)（Song, Song, Pf
 **前提条件**
 
 - [OpenCode](https://docs.claude.com/en/docs/claude-code/setup)（最新版。プラグインパッケージングは最近のバージョンが必要）
-- `ANTHROPIC_API_KEY` をエクスポート、または初回 `claude` 実行時に設定
+- `ANTHROPIC_API_KEY` をエクスポート、または初回 `opencode` 実行時に設定
 - *オプション:* DOCX 用の Pandoc、APA 7.0 PDF 用の tectonic + Source Han Serif TC（Markdown 出力はどちらがなくても動作）
 
-**プラグインインストール（v3.7.0+、推奨）:**
+**インストール（推奨）:**
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+git clone https://github.com/Imbad0202/academic-research-skills.git
 ```
 
-**動作確認:** `/ars-plan` を実行して取り組んでいる論文について説明してください — ARS がソクラテス式対話を開始し、章構成をマップします。代わりに単発テストを行うには、`/ars-lit-review "your topic"` を試してください。
+その後、OpenCode で `skill(name="ars-meta")` を実行してください — ARS がスキルを自動検出します。
 
-**👉 [docs/SETUP.md](docs/SETUP.md)** — 完全ガイド: OpenCode インストール、API キー設定、DOCX/PDF 用のオプション Pandoc/tectonic、クロスモデル検証（`ARS_CROSS_MODEL`）、6 つのインストール方法（Plugin、プロジェクトスキル、グローバルスキル、claude.ai Project、リポジトリクローン、OpenCode Science インポート）。
+**動作確認:** `skill(name="ars-meta")` を実行し、取り組んでいる論文について説明してください — ARS がソクラテス式対話を開始し、章構成をマップします。
 
-**OpenCode Science をお使いですか？** 4 つのスキルは直接インポートできます: **Skills → Import from GitHub** で `https://github.com/Imbad0202/academic-research-skills` を貼り付け、**Preview** → **Import 4 skills**（本リポジトリ v3.14.0+ が必要 — インポーターは marketplace manifest に明示されたスキルパスを読み取ります）。インポートはその時点のスナップショットです: ARS の更新後は再インポートしてください。インポートされたスキルは ARS の方法論（研究・執筆・査読プロトコル）を伝えます。OpenCode 固有の仕組み — slash commands、hooks、サブエージェントオーケストレーション — は移行されません。詳細は [docs/SETUP.md](docs/SETUP.md) の Method 5 を参照。
-
-**Codex CLI を使用していますか?** 代わりに姉妹ディストリビューションをインストールしてください: [`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex) — 同じワークフローコンテンツ、`ars-*` エイリアスを持つ単一の `$academic-research-suite` スキルとしての Codex ネイティブパッケージング。
+**👉 [docs/SETUP.md](docs/SETUP.md)** — 完全ガイド: OpenCode インストール、API キー設定、DOCX/PDF 用のオプション Pandoc/tectonic、クロスモデル検証（`ARS_CROSS_MODEL`）、インストール方法。
 
 ## パフォーマンス＆コスト
 

@@ -199,7 +199,7 @@ Options:
 
 **Problem**: "Martinez, R. (2023). Artificial intelligence adoption in European universities: A cross-national survey. *Journal of Digital Education*, 15(2), 45-62." does not exist. The DOI resolves to a completely different article.
 
-**Resolution**: The ghost reference supported two claims in Section 2.3 about faculty AI tool adoption rates. A verified replacement source was identified via WebSearch:
+**Resolution**: The ghost reference supported two claims in Section 2.3 about faculty AI tool adoption rates. A verified replacement source was identified via websearch:
 
 | Aspect | Before | After |
 |--------|--------|-------|

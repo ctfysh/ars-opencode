@@ -1,3 +1,47 @@
+---
+name: ars-deep-research
+description: Deep Research — literature search, systematic review, fact-checking, and Socratic dialogue
+version: 2.10.0 (upstream)
+status: active
+data_access_level: verified_only
+task_type: open-ended
+related_skills:
+  - ars-academic-paper
+  - ars-pipeline
+modes:
+  - name: full
+    category: ultrabrain
+    description: Full multi-agent research team
+  - name: quick
+    category: deep
+    description: Rapid brief
+  - name: review
+    category: deep
+    description: Research quality review
+  - name: lit-review
+    category: deep
+    description: Literature review
+  - name: three-way-scan
+    category: deep
+    description: Rapid WHY/HOW/WHAT paper comparison
+  - name: fact-check
+    category: deep
+    description: Fact-checking claims
+  - name: socratic
+    category: ultrabrain
+    description: Socratic guided research
+  - name: systematic-review
+    category: ultrabrain
+    description: PRISMA systematic review
+triggers:
+  - "research"
+  - "literature review"
+  - "find papers on"
+  - "systematic review"
+  - "fact check"
+  - "quick brief"
+---
+
 # ars-deep-research
 
 OpenCode ported skill: Deep Research — literature search, systematic review, fact-checking, Socratic dialogue.

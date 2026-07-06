@@ -12,11 +12,10 @@
 **30초 만에 설치**(OpenCode CLI / VS Code / JetBrains, v3.7.0+):
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+git clone https://github.com/Imbad0202/academic-research-skills.git
 ```
 
-그런 다음 `/ars-plan`을 실행해 소크라테스식 대화로 논문 구조를 짜보거나, 사전 요건과 전통적인 심볼릭 링크 방식을 보려면 [빠른 설치](#빠른-설치)로 이동하세요.
+그런 다음 OpenCode에서 `skill(name="ars-meta")`를 실행해 보거나, 사전 요건을 보려면 [빠른 설치](#빠른-설치)로 이동하세요.
 
 > **AI는 부조종사이지 조종사가 아닙니다.** 이 도구는 논문을 대신 써 주지 않습니다. 참고문헌 탐색, 인용 형식 정리, 데이터 검증, 논리적 일관성 점검과 같은 반복적이고 소모적인 작업을 지원하여, 실제로 사람의 판단이 필요한 부분 — 질문 정의, 방법 선택, 데이터가 의미하는 바의 해석, 그리고 "나는 ~라고 주장한다" 다음에 오는 문장을 쓰는 일 — 에 집중할 수 있게 합니다.
 >
@@ -46,25 +45,22 @@ v3.3은 [**PaperOrchestra**](https://arxiv.org/abs/2604.05018) (Song, Song, Pfis
 
 **사전 요건**
 
-- [OpenCode](https://docs.claude.com/en/docs/claude-code/setup) (최신 버전. 플러그인 패키징은 최근 버전을 요구합니다)
-- `ANTHROPIC_API_KEY`를 export하거나, 첫 `claude` 실행 시 설정
+- [OpenCode](https://docs.claude.com/en/docs/claude-code/setup) (최신 버전)
+- `ANTHROPIC_API_KEY`를 export하거나, 첫 `opencode` 실행 시 설정
 - *선택:* DOCX용 Pandoc, APA 7.0 PDF용 tectonic + Source Han Serif TC (Markdown 출력은 둘 다 없어도 동작)
 - *선택(실제 Python):* 핵심 스킬(research / write / review)은 Python이 필요 없습니다 — 프롬프트 기반입니다. **실제 Python 인터프리터**는 다음에만 필요합니다: `PreToolUse` write-scope guard(선택적 서브에이전트 하드닝 — 실제 Python을 찾지 못하면 오류 없이 no-op으로 처리되고 guard는 비활성화됩니다. 핵심 스킬은 영향받지 않습니다), 그리고 Python 프로세스를 호출하는 몇 가지 옵트인 기능(revision-patch 모드, submission-package verifier, `/ars-cache-invalidate` / `/ars-mark-read` / `/ars-unmark-read` 명령). Windows에서는 `python3`가 실제 Python이 아니라 동작하지 않는 Microsoft Store placeholder인 경우가 많으니, 런처가 실제 인터프리터를 찾을 수 있도록 python.org에서(또는 `winget`으로) Python을 설치하세요. guard 런처는 POSIX 셸 스크립트이고 `hooks.json`이 이를 `bash`로 호출하므로, Windows에서는 **Git Bash**(Git for Windows에 번들됨)가 필요합니다. Git Bash가 있으면 실제 Python이 없어도 오류 없이 기능이 비활성화됩니다(guard는 조용히 no-op으로 처리됩니다). Git Bash가 없으면 OpenCode는 PowerShell로 폴백하는데, PowerShell은 `.sh` 런처를 전혀 실행할 수 없습니다: guard는 비활성화되고 `PreToolUse` 훅은 호출마다 조용히 no-op하는 대신 오류를 로깅합니다(허용된 기능 저하 — guard는 선택적이며 절대 쓰기를 막지 않지만, Git Bash 설치 전까지는 훅 오류 로그가 발생할 수 있습니다).
 
-**플러그인 설치(v3.7.0+, 권장):**
+**설치(권장):**
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+git clone https://github.com/Imbad0202/academic-research-skills.git
 ```
 
-**동작 확인:** `/ars-plan`을 실행하고 작업 중인 논문을 설명하세요 — ARS가 소크라테스식 대화를 시작해 논문의 장 구조를 함께 그려 줍니다. 단발성 테스트를 원하면 `/ars-lit-review "your topic"`을 시도하세요.
+그런 다음 OpenCode에서 `skill(name="ars-meta")`를 실행하세요 — ARS가 스킬을 자동 발견합니다.
 
-**👉 [docs/SETUP.md](docs/SETUP.md)** — 전체 가이드: OpenCode 설치, API 키 설정, DOCX/PDF용 선택적 Pandoc/tectonic, 교차 모델 검증(`ARS_CROSS_MODEL`), 여섯 가지 설치 방법(Plugin, project skills, global skills, claude.ai Project, repo-cloned, OpenCode Science 가져오기).
+**동작 확인:** `skill(name="ars-meta")`를 실행하고 작업 중인 논문을 설명하세요 — ARS가 소크라테스식 대화를 시작해 논문의 장 구조를 함께 그려 줍니다.
 
-**OpenCode Science를 사용하시나요?** 네 개의 스킬을 바로 가져올 수 있습니다: **Skills → Import from GitHub**에서 `https://github.com/Imbad0202/academic-research-skills`를 붙여넣고 **Preview** → **Import 4 skills**(이 저장소 v3.14.0+ 필요 — 가져오기 도구는 marketplace manifest에 명시된 스킬 경로를 읽습니다). 가져오기는 특정 시점의 스냅샷입니다: ARS 업데이트 후에는 다시 가져오세요. 가져온 스킬은 ARS 방법론(연구/작성/리뷰 프로토콜)을 담습니다. OpenCode 전용 메커니즘 — slash commands, hooks, 서브에이전트 오케스트레이션 — 은 이전되지 않습니다. 자세한 내용은 [docs/SETUP.md](docs/SETUP.md) Method 5를 참조하세요.
-
-**Codex CLI를 사용하시나요?** 대신 자매 배포판을 설치하세요: [`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex) — 동일한 워크플로 콘텐츠를, `ars-*` 별칭을 갖는 단일 `$academic-research-suite` 스킬로 Codex 네이티브 패키징한 것입니다.
+**👉 [docs/SETUP.md](docs/SETUP.md)** — 전체 가이드: OpenCode 설치, API 키 설정, DOCX/PDF용 선택적 Pandoc/tectonic, 교차 모델 검증(`ARS_CROSS_MODEL`), 설치 방법.
 
 ## 성능 & 비용
 

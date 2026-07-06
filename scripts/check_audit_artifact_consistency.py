@@ -10,7 +10,7 @@ CLI modes:
   --mode proposal             — proposal-state entry validation (oneOf.proposal)
   --mode persisted            — persisted-state entry validation (oneOf.persisted)
   --mode jsonl-stream         — A7 stream-shape pairing only (orchestrator §5.2 L2-5)
-  --example-validation-harness — F4: walk docs/design/*.md, validate spec example
+   --example-validation-harness — F4: walk docs/design/*.md, validate spec example
                                  payloads against the audit/* schemas
 
 Exit codes:

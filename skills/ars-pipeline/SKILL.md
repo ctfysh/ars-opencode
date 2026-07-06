@@ -1,3 +1,33 @@
+---
+name: ars-pipeline
+description: Academic Pipeline — 10-stage orchestrated research-to-publication workflow
+version: 3.12.1 (upstream)
+status: active
+data_access_level: verified_only
+task_type: open-ended
+related_skills:
+  - ars-deep-research
+  - ars-academic-paper
+  - ars-reviewer
+modes:
+  - name: full
+    category: ultrabrain
+    description: Full 10-stage pipeline
+  - name: mid-entry-review
+    category: ultrabrain
+    description: Enter at Stage 2.5 (integrity first)
+  - name: mid-entry-revision
+    category: ultrabrain
+    description: Enter at Stage 4 (respond to reviews)
+triggers:
+  - "full pipeline"
+  - "complete paper"
+  - "write research paper"
+  - "review this paper"
+  - "I have a paper"
+  - "reviewer feedback"
+---
+
 # ars-pipeline
 
 OpenCode ported skill: Academic Pipeline — 10-stage orchestrated research-to-publication workflow.

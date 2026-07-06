@@ -9,11 +9,14 @@
 
 一套完整的學術研究 OpenCode 技能包，涵蓋從研究到論文出版的全流程。
 
-**30 秒安裝**（OpenCode CLI / VS Code / JetBrains，v3.7.0+）：
+**30 秒安裝**：
 
-```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+複製本倉庫，在根目錄執行 `opencode`，四個 `ars-*` skill 會自動載入：
+
+```bash
+git clone https://github.com/ctfysh/ars-opencode.git
+cd ars-opencode
+opencode
 ```
 
 裝完跑 `/ars-plan`，ARS 會用蘇格拉底對話幫你規劃章節結構。需要前置條件或傳統 symlink 安裝請看 [快速安裝](#快速安裝)。
@@ -46,24 +49,29 @@ v3.3 的靈感來自 [**PaperOrchestra**](https://arxiv.org/abs/2604.05018)（So
 
 **前置條件**
 
-- [OpenCode](https://docs.claude.com/en/docs/claude-code/setup)（建議最新版；plugin packaging 需要近期版本）
-- 已 export `ANTHROPIC_API_KEY`，或第一次跑 `claude` 時設定
+- [OpenCode](https://github.com/ctfysh/ars-opencode)（建議最新版）
+- 已 export `ANTHROPIC_API_KEY`
 - *選用：* Pandoc 用於 DOCX 輸出，tectonic + 思源宋體 TC 用於 APA 7.0 PDF（純 Markdown 輸出兩個都不需要）
 
-**Plugin 安裝（v3.7.0+，推薦）：**
+**推薦安裝方式（Plugin）：**
 
-```text
-/plugin marketplace add Imbad0202/academic-research-skills
-/plugin install academic-research-skills
+複製本倉庫，OpenCode 會自動發現 `skills/ars-*` 下的四個 skill 以及 `commands/` 下的 slash 命令：
+
+```bash
+git clone https://github.com/ctfysh/ars-opencode.git ~/.opencode/plugins/ars-opencode
+```
+
+或將本倉庫作為獨立專案使用：
+
+```bash
+git clone https://github.com/ctfysh/ars-opencode.git
+cd ars-opencode
+opencode
 ```
 
 **驗證可用：** 跑 `/ars-plan` 並描述你正在寫的論文，ARS 會用蘇格拉底對話幫你規劃章節結構。想要單次測試的話改跑 `/ars-lit-review "你的主題"`。
 
-**👉 [docs/SETUP.zh-TW.md](docs/SETUP.zh-TW.md)** — 完整指南：安裝 OpenCode、設定 API key、選用的 Pandoc/tectonic（DOCX/PDF）、跨模型驗證（`ARS_CROSS_MODEL`），以及六種安裝方式（Plugin、專案 skills、全域 skills、claude.ai Project、repo clone、OpenCode Science 匯入）。
-
-**使用 OpenCode Science？** 四個 skill 可直接匯入：**Skills → Import from GitHub**，貼上 `https://github.com/Imbad0202/academic-research-skills`，按 **Preview**，再按 **Import 4 skills**（需本 repo v3.14.0+——匯入器讀取 marketplace manifest 中明列的 skill 路徑）。匯入是單次快照：ARS 更新後需重新匯入。匯入的 skill 承載 ARS 方法論（研究／寫作／審查協定）；OpenCode 專屬機制——slash commands、hooks、subagent 編排——不會轉移。細節見 [docs/SETUP.zh-TW.md](docs/SETUP.zh-TW.md) 方法五。
-
-**用 Codex CLI？** 請改裝姊妹版：[`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex)。同一套 workflow 內容，Codex 原生包裝為單一 `$academic-research-suite` skill，提供 `ars-*` 別名。
+**👉 [docs/SETUP.zh-TW.md](docs/SETUP.zh-TW.md)** — 完整指南：安裝 OpenCode、設定 API key、選用的 Pandoc/tectonic（DOCX/PDF）、跨模型驗證（`ARS_CROSS_MODEL`），以及三種安裝方式（Plugin、專案 skills、獨立使用）。
 
 ## 效能與費用
 

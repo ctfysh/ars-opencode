@@ -1,3 +1,59 @@
+---
+name: ars-academic-paper
+description: Academic Paper — writing, formatting, revision, citation management
+version: 3.2.0 (upstream)
+status: active
+data_access_level: verified_only
+task_type: open-ended
+related_skills:
+  - ars-deep-research
+  - ars-pipeline
+  - ars-reviewer
+modes:
+  - name: full
+    category: ultrabrain
+    description: Full paper writing pipeline
+  - name: plan
+    category: deep
+    description: Socratic guided planning
+  - name: outline-only
+    category: deep
+    description: Paper outline generation
+  - name: revision
+    category: deep
+    description: Incorporate reviewer feedback
+  - name: revision-coach
+    category: ultrabrain
+    description: Parse reviewer comments into roadmap
+  - name: abstract-only
+    category: deep
+    description: Abstract writing
+  - name: lit-review
+    category: deep
+    description: Literature review paper
+  - name: format-convert
+    category: quick
+    description: Citation format conversion
+  - name: citation-check
+    category: deep
+    description: Citation verification
+  - name: disclosure
+    category: deep
+    description: AI disclosure statement generation
+  - name: rebuttal-audit
+    category: deep
+    description: QA of existing rebuttal/response draft
+triggers:
+  - "write a paper"
+  - "draft manuscript"
+  - "help me outline"
+  - "write abstract"
+  - "reviewer comments"
+  - "convert citations"
+  - "check citations"
+  - "AI disclosure"
+---
+
 # ars-academic-paper
 
 OpenCode ported skill: Academic Paper — writing, formatting, revision, citation management.

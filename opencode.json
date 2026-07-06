@@ -1,0 +1,38 @@
+{
+  "name": "academic-research-skills",
+  "version": "3.14.0",
+  "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication — ported from Imbad0202/academic-research-skills v3.14.0",
+  "skills": {
+    "ars-meta": "skills/ars-meta/SKILL.md",
+    "ars-deep-research": "skills/ars-deep-research/SKILL.md",
+    "ars-academic-paper": "skills/ars-academic-paper/SKILL.md",
+    "ars-reviewer": "skills/ars-reviewer/SKILL.md",
+    "ars-pipeline": "skills/ars-pipeline/SKILL.md"
+  },
+  "commands": {
+    "ars-3w": "commands/ars-3w.md",
+    "ars-abstract": "commands/ars-abstract.md",
+    "ars-academic-paper": "commands/ars-academic-paper.md",
+    "ars-cache-invalidate": "commands/ars-cache-invalidate.md",
+    "ars-calibrate": "commands/ars-calibrate.md",
+    "ars-deep-research": "commands/ars-deep-research.md",
+    "ars-disclosure": "commands/ars-disclosure.md",
+    "ars-fact-check": "commands/ars-fact-check.md",
+    "ars-format": "commands/ars-format.md",
+    "ars-full": "commands/ars-full.md",
+    "ars-lit-review": "commands/ars-lit-review.md",
+    "ars-mark-read": "commands/ars-mark-read.md",
+    "ars-meta": "commands/ars-meta.md",
+    "ars-pipeline": "commands/ars-pipeline.md",
+    "ars-plan": "commands/ars-plan.md",
+    "ars-rebuttal-audit": "commands/ars-rebuttal-audit.md",
+    "ars-review": "commands/ars-review.md",
+    "ars-reviewer": "commands/ars-reviewer.md",
+    "ars-revision": "commands/ars-revision.md",
+    "ars-revision-coach": "commands/ars-revision-coach.md",
+    "ars-socratic": "commands/ars-socratic.md",
+    "ars-systematic-review": "commands/ars-systematic-review.md",
+    "ars-unmark-read": "commands/ars-unmark-read.md"
+  },
+  "init": "hooks/ars-init.md"
+}
