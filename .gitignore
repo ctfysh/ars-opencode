@@ -24,6 +24,9 @@ academic-pipeline/SKILL.md
 # OpenCode-specific specs go in docs/superpowers/specs/
 docs/design/
 
+# Run-continuation state (auto-generated, changes every session)
+.omo/
+
 # Temporary / build artifacts
 __pycache__/
 *.pyc
