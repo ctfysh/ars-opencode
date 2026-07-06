@@ -1,7 +1,7 @@
 ---
 title: "Academic Research Skills (ARS) 用户入门指南"
 subtitle: "OpenCode 学术研究技能套件 · 中文版"
-version: "3.14.0"
+version: "3.15.0"
 date: "2026 年 7 月"
 format:
   pdf:
@@ -33,7 +33,7 @@ lang: zh
 
 **Academic Research Skills（ARS）** 是一套面向学术研究全流程的 AI 辅助技能套件，覆盖从文献检索、深度研究、论文写作、同行评审到最终发表的完整管线。无论你是刚起步的研究生，还是需要高效产出论文的科研人员，ARS 都能显著加速你的研究工作流。
 
-ARS 最初是为 Claude Code 开发的插件（[imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.9.4.2），现已完整移植到 **OpenCode** 平台（版本号 `3.14.0`）。
+ARS 最初是为 Claude Code 开发的插件（[imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.9.4.2），现已完整移植到 **OpenCode** 平台（版本号 `3.15.0`）。
 
 ARS 能为你做什么：
 
@@ -349,7 +349,7 @@ python3 -m pytest scripts/ -v
 
 **Q: ARS 和 Claude Code 版本有什么区别？**
 
-核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.14.0。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
+核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.15.0。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
 
 **Q: ARS 需要联网吗？**
 

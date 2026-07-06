@@ -1,8 +1,8 @@
 ---
 title: "ARS 工作流指南：从 Idea 到终稿论文"
 subtitle: "Academic Research Skills for OpenCode · 全流程实操手册"
-version: "3.14.0"
-date: "2026 年 6 月"
+version: "3.15.0"
+date: "2026 年 7 月"
 format:
   pdf:
     pdf-engine: xelatex
@@ -572,6 +572,7 @@ User Corpus ──→ Adapter ──→ passport.yaml (literature_corpus[])
 
 | 版本 | 日期 | 说明 |
 |:-----|:-----|:------|
+| 3.15.0 | 2026-07 | 同步上游 v3.15.0：建议式放弃阈值单源化、强制声明文本重写、CI 门控增强、Prompt Debt 第二轮清理 |
 | 3.14.0 | 2026-07 | 同步上游 v3.14.0：4 个新技能直达命令，23 条命令 |
 | 3.12.1 | 2026-06 | 完整 OpenCode 移植，19 条命令，27 种模式 |
 | 3.9.4.2 | 2026-05 | 初始 OpenCode 移植，13 条命令，25 种模式 |

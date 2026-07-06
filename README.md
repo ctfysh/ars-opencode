@@ -1,10 +1,10 @@
 # Academic Research Skills for OpenCode
 
-[![Version](https://img.shields.io/badge/version-v3.14.0-blue)](https://github.com/ctfysh/ars-opencode)
+[![Version](https://img.shields.io/badge/version-v3.15.0-blue)](https://github.com/ctfysh/ars-opencode)
 
 A comprehensive suite of OpenCode skills for academic research, covering the full pipeline from research to publication.
 
-**Port of:** [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.14.0
+**Port of:** [Imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.15.0
 
 [简体中文版](README.zh-CN.md) | [繁體中文版](README.zh-TW.md) | [日本語版](README.ja-JP.md) | [한국어](README.ko-KR.md)
 

@@ -1,6 +1,6 @@
 # ARS Session Init
 
-Academic Research Skills (ARS) for OpenCode — ported from Imbad0202/academic-research-skills v3.14.0.
+Academic Research Skills (ARS) for OpenCode — ported from Imbad0202/academic-research-skills v3.15.0.
 
 ## Available Commands
 

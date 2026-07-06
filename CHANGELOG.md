@@ -2,15 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [3.15.0] - 2026-07-04 — Prompt-debt retirement round 2, defrift locks, release-gate hardening
 
 ### Added
 
-- **CHANGELOG-covers-merges pre-tag release gate (#483).** `scripts/check_changelog_covers_merges.py` machine-checks that every release-worthy commit merged since the previous release tag is documented in `CHANGELOG.md` above the previous release's section ([Unreleased] or a release-prep-promoted newer section — spec §0.2), with conventional-prefix exemptions (`chore`/`test`/`ci`/`build`, `docs(design)`/`docs(superpowers)`/`docs(release)`/`docs(i18n)`) and fail-closed behavior on missing tags/headings. New `changelog-covers-merges.yml` workflow gates every `release/**`-headed PR into main; the CONTRIBUTING manual step covers branchless tag flows. Would have blocked the 16-entry Unreleased backlog rolled up in 3.14.0. 47 tests, registered in the CI pytest manifest.
+- **Phase Boundary enforcement-sentence defrift lock + SETUP cross-model parity lint + local-manifest gap closure (#491 → #492).** `scripts/check_v3_9_2_phase_boundary.py` gains invariant 4: every Bucket A block's enforcement paragraph must carry the canonical sentence verbatim (`CANONICAL_ENFORCEMENT`, version-matched v3.9.2/v3.9.4; per-file tails after the sentence stay free). New `scripts/check_setup_cross_model_parity.py` (+9 tests, wired into CI manifest) pins the SETUP docs cross-model examples to the canonical model tables. `shared/firm_rules.md` gains cross-reference to the mechanism. The OC-adapted `scripts/_ci_pytest_manifest.toml` gains the new test entries.
+- **Command-invariants gate (#486).** `.command-invariants.toml` + `tools/release-discipline/` (v0.3.0) — the lint discovers `commands/*.md` and asserts `scripts/announce-ars-loaded.sh` lists exactly that set. 16 commands in upstream, 23 in OC port. `tools/release-discipline/` includes check scripts, sync-toolkit, and alignment schema.
+- **CHANGELOG-covers-merges pre-tag release gate (#483).** `scripts/check_changelog_covers_merges.py` machine-checks that every release-worthy commit merged since the previous release tag is documented in `CHANGELOG.md` above the previous release's section, with conventional-prefix exemptions and fail-closed behavior on missing tags/headings. 47 tests, registered in the CI pytest manifest.
+- **Release-doc alignment gaps closed — three new invariants + tag-time gate (#487 → #488).** `scripts/check_version_consistency.py` gains invariants 9-11 (CHANGELOG body length, CLAUDE.md date proximity, version heading match) plus `--tag` mode. OC port adapted accordingly.
+
+### Changed
+
+- **Prompt-debt retirement round 2: the 17 never-deep-scanned agents (#489 → #490).** Deep-scanned the remaining 17 agents (all 5 academic-pipeline agents, 5 deep-research, 5 academic-paper, field_analyst, shared compliance_agent). 13 findings. Two P1s: both `socratic_mentor` agents carried stale pre-v3.0 "suggest quitting after 15 rounds" copies — auto-end machinery is now a single authority per file. The stale "prompt-level only / deterministic hook deferred to v3.10 #134" enforcement sentence rewritten at 23 agents + 4 SKILL.md + 2 mirrors. Question-template tables trimmed, checkpoint table gained missing `view progress` row. Audit report: `audits/harness-retirement-2026-07-04.md`. Net −181 deleted / −98 substantive prompt lines.
+- **academic-pipeline/SKILL.md** v3.14.0 → v3.15.0. Enforcement text updated, version table refreshed.
 
 ### Fixed
 
-- **DOI badge served from shields.io (#482).** Zenodo's badge endpoint rate-limits GitHub's camo image proxy (HTTP 429), intermittently rendering the README DOI badge as a broken image even though the DOI resolves fine. The badge image is now a static shields.io badge in all five READMEs; the link target stays the concept DOI (`10.5281/zenodo.20696614`), which always resolves to the latest version.
+- **DOI badge served from shields.io (#482).** Zenodo's badge endpoint rate-limits GitHub's camo image proxy (HTTP 429), intermittently rendering the README DOI badge as a broken image. All five READMEs now use static shields.io badges; link target stays the concept DOI.
 
 ## [3.14.0] - 2026-07-02 — Claude Science importability, eval-comment rendering, prompt-debt retirement
 

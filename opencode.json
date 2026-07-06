@@ -1,7 +1,7 @@
 {
   "name": "academic-research-skills",
-  "version": "3.14.0",
-  "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication — ported from Imbad0202/academic-research-skills v3.14.0",
+  "version": "3.15.0",
+  "description": "OpenCode port of Academic Research Skills — full research pipeline from literature search to publication — ported from Imbad0202/academic-research-skills v3.15.0",
   "skills": {
     "ars-meta": "skills/ars-meta/SKILL.md",
     "ars-deep-research": "skills/ars-deep-research/SKILL.md",
