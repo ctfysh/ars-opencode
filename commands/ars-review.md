@@ -1,3 +1,6 @@
+---
+description: "Review the research quality of a paper or topic."
+---
 # ars-review
 
 Review the research quality of a paper or topic.

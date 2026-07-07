@@ -1,3 +1,6 @@
+---
+description: "Academic Pipeline — 10-stage orchestrated research-to-publication workflow."
+---
 # ars-pipeline
 
 Academic Pipeline — 10-stage orchestrated research-to-publication workflow.

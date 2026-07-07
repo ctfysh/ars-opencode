@@ -1,3 +1,6 @@
+---
+description: "Academic Paper — writing, formatting, revision, citation management."
+---
 # ars-academic-paper
 
 Academic Paper — writing, formatting, revision, citation management.

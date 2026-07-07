@@ -1,3 +1,6 @@
+---
+description: "Parse reviewer comments into a structured revision roadmap."
+---
 # ars-revision-coach
 
 Parse reviewer comments into a structured revision roadmap. Helps plan responses and track actions.

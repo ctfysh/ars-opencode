@@ -1,3 +1,6 @@
+---
+description: "Revert previously acknowledged advisory findings back to unread status."
+---
 # ars-unmark-read
 
 Revert previously acknowledged advisory findings back to unread status.

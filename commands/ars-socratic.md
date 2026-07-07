@@ -1,3 +1,6 @@
+---
+description: "Engage in Socratic guided research dialogue."
+---
 # ars-socratic
 
 Engage in Socratic guided research dialogue.

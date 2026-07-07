@@ -1,3 +1,6 @@
+---
+description: "Start a guided Socratic dialogue to plan a paper structure."
+---
 # ars-plan
 
 Start a guided Socratic dialogue to plan a paper structure.

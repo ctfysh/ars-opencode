@@ -1,3 +1,6 @@
+---
+description: "Triggers the full academic research pipeline."
+---
 # ars-full
 
 Triggers the full academic research pipeline.

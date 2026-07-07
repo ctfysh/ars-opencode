@@ -1,3 +1,6 @@
+---
+description: "Convert citations between formats (APA, Chicago, MLA, IEEE, Vancouver)."
+---
 # ars-format
 
 Convert citations between formats (APA, Chicago, MLA, IEEE, Vancouver).

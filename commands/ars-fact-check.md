@@ -1,3 +1,6 @@
+---
+description: "Fact-check specific claims or statements."
+---
 # ars-fact-check
 
 Fact-check specific claims or statements.

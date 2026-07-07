@@ -1,3 +1,6 @@
+---
+description: "Conduct a literature review on a topic."
+---
 # ars-lit-review
 
 Conduct a literature review on a topic.

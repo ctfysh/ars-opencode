@@ -1,3 +1,6 @@
+---
+description: "Mark advisory findings as acknowledged/read."
+---
 # ars-mark-read
 
 Mark advisory findings as acknowledged/read. Acceptable issues will no longer gate the pipeline.

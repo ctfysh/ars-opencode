@@ -1,3 +1,6 @@
+---
+description: "Write an abstract for a paper."
+---
 # ars-abstract
 
 Write an abstract for a paper.

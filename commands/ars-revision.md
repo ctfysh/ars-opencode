@@ -1,3 +1,6 @@
+---
+description: "Help incorporate reviewer comments and revise the paper."
+---
 # ars-revision
 
 Help incorporate reviewer comments and revise the paper.

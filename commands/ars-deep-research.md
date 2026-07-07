@@ -1,3 +1,6 @@
+---
+description: "Deep Research — literature search, systematic review, fact-checking, Socratic dialogue."
+---
 # ars-deep-research
 
 Deep Research — literature search, systematic review, fact-checking, Socratic dialogue.

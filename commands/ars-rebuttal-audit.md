@@ -1,3 +1,6 @@
+---
+description: "Audit an existing rebuttal/response-to-reviewers draft for coverage, tone, and evidence."
+---
 # ars-rebuttal-audit
 
 Audit an existing rebuttal/response-to-reviewers draft for coverage, tone, and evidence.

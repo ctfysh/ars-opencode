@@ -1,3 +1,6 @@
+---
+description: "Calibrate the reviewer against a user-supplied gold set."
+---
 # ars-calibrate
 
 Calibrate the reviewer against a user-supplied gold set.

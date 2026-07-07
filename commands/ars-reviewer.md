@@ -1,3 +1,6 @@
+---
+description: "Academic Paper Reviewer — multi-perspective peer review."
+---
 # ars-reviewer
 
 Academic Paper Reviewer — multi-perspective peer review.

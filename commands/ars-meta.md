@@ -1,3 +1,6 @@
+---
+description: "ARS Router — auto-routes your intent to the correct ARS sub-skill."
+---
 # ars-meta
 
 ARS Router — auto-routes your intent to the correct ARS sub-skill.

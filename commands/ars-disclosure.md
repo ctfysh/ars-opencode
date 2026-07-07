@@ -1,3 +1,6 @@
+---
+description: "Generate AI disclosure statements for specific venues (NeurIPS, Nature, ICLR, etc.)."
+---
 # ars-disclosure
 
 Generate AI disclosure statements for specific venues (NeurIPS, Nature, ICLR, etc.).
