@@ -12,8 +12,9 @@ This script automates the SYNC.md protocol:
      design docs, MODE_REGISTRY) vs manual-review (SKILL.md, commands/,
      config/hooks), and apply only the auto-accept set.
   5. Re-apply the OpenCode transformations (transform-opencode.sh).
-  6. Run the verification gate: the same 18-module unittest set that the
-     OC spec-consistency gate runs, plus check_opencode_plugin.py.
+   6. Run the verification gate: the same unittest set the OC
+      spec-consistency gate runs, plus the pytest-style companion
+      (test_check_sprint_contract.py) and check_opencode_plugin.py.
 
 Usage:
     python3 scripts/sync-from-upstream.py            # dry-run report
@@ -69,7 +70,8 @@ VERIFY_MODULES = (
     "scripts.test_semantic_scholar_client",
     "scripts.test_check_compliance_report",
     "scripts.test_validate_compliance_fixtures",
-    "scripts.test_check_sprint_contract",
+    # scripts.test_check_sprint_contract intentionally NOT here: it is
+    # pytest-style (no unittest.TestCase) and runs via pytest in run_gate().
     "scripts.test_check_policy_anchor_table",
     "scripts.test_check_policy_anchor_protocol",
     "scripts.test_policy_anchor_disclosure",
@@ -186,13 +188,22 @@ def pick_gate_python(args_python: str | None) -> str | None:
 
 
 def run_gate(py: str) -> bool:
-    """Run the 18-module verification gate plus the OC plugin lint."""
+    """Run the unittest gate, the pytest-style companion file, and the OC plugin lint.
+
+    test_check_sprint_contract.py is pytest-style (no unittest.TestCase), so it
+    must run under pytest — unittest silently collects 0 tests from it.
+    """
     print(f"[verify] gate interpreter: {py}")
     r = run([py, "-m", "unittest", *VERIFY_MODULES], check=False)
     if r.returncode != 0:
         print("[verify] FAILED unittest gate (spec-consistency 18-module set)")
         return False
     print("[verify] unittest gate OK (598 tests)")
+    r1 = run([py, "-m", "pytest", "scripts/test_check_sprint_contract.py", "-q"], check=False)
+    if r1.returncode != 0:
+        print("[verify] FAILED pytest gate (test_check_sprint_contract.py)")
+        return False
+    print("[verify] pytest gate OK (84 tests)")
     r2 = run([py, "scripts/check_opencode_plugin.py"], check=False)
     if r2.returncode != 0:
         print("[verify] FAILED check_opencode_plugin.py")
