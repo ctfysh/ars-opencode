@@ -1,6 +1,19 @@
+.DS_Store
+experiment-agent/
+docs/superpowers/
+
+# Local working context (codex review logs, hand-off prompts, brief drafts).
+# Anything under .context/ or .codex-rounds/ is per-session scratch and must
+# not be committed.
+.context/
+.codex-rounds/
+# Session resume / hand-off checkpoints (repo-root only). Private working-process
+# notes; must never reach the public repo.
+/checkpoints/
+
+# Python bytecode / pytest cache.
 __pycache__/
 *.pyc
-.DS_Store
 *.egg-info/
 dist/
 build/
@@ -8,6 +21,15 @@ build/
 *.log
 .venv/
 venv/
+
+# Private ROADMAP is intentionally gitignored and maintained outside this public repo
+ROADMAP.md
+
+# Local tooling scratch directory (not part of the project)
+.gstack/
+.coverage
+.coverage.*
+htmlcov/
 
 # Claude Code specific (not used in OpenCode)
 .claude/
@@ -27,14 +49,5 @@ docs/design/
 # Run-continuation state (auto-generated, changes every session)
 .omo/
 
-# Temporary / build artifacts
-__pycache__/
-*.pyc
-.DS_Store
-*.egg-info/
-dist/
-build/
-.pytest_cache/
-*.log
-.venv/
-venv/
+# Quarto render intermediates (docx/pdf/qmd are tracked; .tex is a byproduct)
+guides/*.tex

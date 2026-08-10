@@ -1,7 +1,7 @@
 # Upstream Sync Protocol
 
 **Source:** `Imbad0202/academic-research-skills`
-**Current base:** v3.9.4.2
+**Current base:** v3.19.0
 
 ## Process
 

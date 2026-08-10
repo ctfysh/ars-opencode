@@ -1,7 +1,7 @@
 ---
 title: "Academic Research Skills (ARS) 用户入门指南"
 subtitle: "OpenCode 学术研究技能套件 · 中文版"
-version: "3.15.0"
+version: "3.19.0"
 date: "2026 年 7 月"
 format:
   pdf:
@@ -33,7 +33,7 @@ lang: zh
 
 **Academic Research Skills（ARS）** 是一套面向学术研究全流程的 AI 辅助技能套件，覆盖从文献检索、深度研究、论文写作、同行评审到最终发表的完整管线。无论你是刚起步的研究生，还是需要高效产出论文的科研人员，ARS 都能显著加速你的研究工作流。
 
-ARS 最初是为 Claude Code 开发的插件（[imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.9.4.2），现已完整移植到 **OpenCode** 平台（版本号 `3.15.0`）。
+ARS 最初是为 Claude Code 开发的插件（[imbad0202/academic-research-skills](https://github.com/Imbad0202/academic-research-skills) v3.9.4.2），现已完整移植到 **OpenCode** 平台（版本号 `3.19.0`）。
 
 ARS 能为你做什么：
 
@@ -88,7 +88,7 @@ pip install -r requirements-dev.txt
 ln -sf ~/Desktop/OpenSource/ars-opencode/skills/ars-* ~/.config/opencode/skills/
 ~~~
 
-然后确保 OpenCode 主配置（`~/.config/opencode/.opencode/opencode.json`）包含以下内容：技能路径指向 `ars-opencode/skills`，且 `commands` 段列出 23 条 `/ars-*` 命令。配置已由安装脚本自动完成，或手动参照项目 README 添加。
+然后确保 OpenCode 主配置（`~/.config/opencode/.opencode/opencode.json`）包含以下内容：技能路径指向 `ars-opencode/skills`，且 `commands` 段列出 26 条 `/ars-*` 命令。配置已由安装脚本自动完成，或手动参照项目 README 添加。
 
 **第四步：启动新会话**
 
@@ -129,7 +129,7 @@ skill(name="ars-meta")
 
 ## 方式二：直接使用 `/ars-` 命令
 
-ARS 提供了 **23 条**预配置的快捷命令，覆盖最常用的科研场景（见 @tbl-commands）。
+ARS 提供了 **26 条**预配置的快捷命令，覆盖最常用的科研场景（见 @tbl-commands）。
 
 ## 方式三：直接加载子技能
 
@@ -148,9 +148,9 @@ skill(name="ars-pipeline")         # 完整管线编排
 
 # 命令速查
 
-ARS 共提供 **23 条**命令，按功能分为六组：研究、写作、评审、管线、技能直达、实用工具。
+ARS 共提供 **26 条**命令，按功能分为六组：研究、写作、评审、管线、技能直达、实用工具。
 
-: 23 条命令速查 {#tbl-commands}
+: 26 条命令速查 {#tbl-commands}
 
 | 命令 | 组别 | 用途 | 加载的技能 | 使用示例 |
 |:-----|:-----|:-----|:-----------|:---------|
@@ -170,6 +170,9 @@ ARS 共提供 **23 条**命令，按功能分为六组：研究、写作、评�
 | `/ars-3w` | 研究 | 三方交叉扫描（WHY/HOW/WHAT）快速定位研究空白 | `ars-deep-research` | `/ars-3w` → "帮我用三方扫描法分析这个研究方向的空白" |
 | `/ars-rebuttal-audit` | 写作 | 审计审稿意见回复稿的覆盖度、语气和证据链 | `ars-academic-paper` | `/ars-rebuttal-audit` → "请审计我写的这份response letter是否完整覆盖了审稿人的所有意见" |
 | `/ars-revision-coach` | 写作 | 解析审稿意见并生成结构化的修改路线图 | `ars-academic-paper` | `/ars-revision-coach` → "帮我分析这3条审稿意见，制定修改策略" |
+| `/ars-citation-check` | 写作 | 生成引文错误报告（缺失参考文献、正文-文献不匹配、格式错误） | `ars-academic-paper` | `/ars-citation-check` → "检查这篇论文的引用是否有缺失或格式错误" |
+| `/ars-format-convert` | 写作 | 在 LaTeX/DOCX/PDF/Markdown 与主流引文格式间转换 | `ars-academic-paper` | `/ars-format-convert` → "把这篇论文从 LaTeX 转换为 Word 格式并改成 IEEE 引用" |
+| `/ars-outline` | 写作 | 生成带证据映射的详细论文大纲（不写全文） | `ars-academic-paper` | `/ars-outline` → "为这个主题生成带证据映射的详细大纲" |
 | `/ars-mark-read` | 实用工具 | 将验证报告的 advisory 发现标记为"已读/已接受" | `ars-deep-research` | `/ars-mark-read` → "标记 issue #42 为已知问题，不再阻塞管线" |
 | `/ars-unmark-read` | 实用工具 | 取消"已读"标记，重新触发验证检查 | `ars-deep-research` | `/ars-unmark-read` → "取消标记 issue #42，重新验证" |
 | `/ars-cache-invalidate` | 实用工具 | 清除 ARS 验证缓存（SQLite 数据库） | `ars-meta` | `/ars-cache-invalidate` → "清除所有验证缓存，重新运行完整验证" |
@@ -178,7 +181,7 @@ ARS 共提供 **23 条**命令，按功能分为六组：研究、写作、评�
 | `/ars-meta` | 技能直达 | 直接加载智能路由技能 | `ars-meta` | `/ars-meta` → 进入智能路由模式 |
 | `/ars-pipeline` | 技能直达 | 直接加载管线编排技能 | `ars-pipeline` | `/ars-pipeline` → 进入管线编排模式 |
 
-> **一致性说明**：本版本已补全全部 **23 条**命令，每一条配有真实使用场景。4 条新添加的技能直达命令（`/ars-academic-paper`、`/ars-deep-research`、`/ars-meta`、`/ars-pipeline`）提供了从命令直接加载指定技能的能力。
+> **一致性说明**：本版本已补全全部 **26 条**命令，每一条配有真实使用场景。4 条新添加的技能直达命令（`/ars-academic-paper`、`/ars-deep-research`、`/ars-meta`、`/ars-pipeline`）提供了从命令直接加载指定技能的能力。
 
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- 5. 五大技能详解 -->
@@ -341,7 +344,7 @@ python3 -m pytest scripts/ -v
 
 **Q: 命令 `/ars-xxx` 不识别怎么办？**
 
-检查主配置文件（`~/.config/opencode/.opencode/opencode.json`）的 `commands` 部分是否正确配置了 23 条命令的路径。确认路径为绝对路径指向 `ars-opencode/commands/` 目录下的对应 `.md` 文件。
+检查主配置文件（`~/.config/opencode/.opencode/opencode.json`）的 `commands` 部分是否正确配置了 26 条命令的路径。确认路径为绝对路径指向 `ars-opencode/commands/` 目录下的对应 `.md` 文件。
 
 **Q: 运行测试报错怎么办？**
 
@@ -349,7 +352,7 @@ python3 -m pytest scripts/ -v
 
 **Q: ARS 和 Claude Code 版本有什么区别？**
 
-核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.15.0。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
+核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.19.0。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
 
 **Q: ARS 需要联网吗？**
 
@@ -363,8 +366,8 @@ python3 -m pytest scripts/ -v
 
 本文档在发布前已通过以下自动校验：
 
-1. **命令数量校验**：主配置中定义的 23 条命令，在上文 @tbl-commands 中全部列出（23/23 条），无遗漏
+1. **命令数量校验**：主配置中定义的 26 条命令，在上文 @tbl-commands 中全部列出（26/26 条），无遗漏
 2. **技能数量校验**：主配置中定义的 5 个技能，在第 5 章逐一介绍（5/5 个），无遗漏
 3. **模式数量校验**：`MODE_REGISTRY.md` 中的 27 种模式，在第 5 章按技能分类列出（8+11+6+1+1=27），无遗漏
-4. **示例完整性**：23 条命令每一条都配有真实使用场景和示例输入，无空白条目
-5. **数值一致性**：全文"23 条命令"、"5 个技能"、"27 种模式"等关键数字均与实际内容匹配
+4. **示例完整性**：26 条命令每一条都配有真实使用场景和示例输入，无空白条目
+5. **数值一致性**：全文"26 条命令"、"5 个技能"、"27 种模式"等关键数字均与实际内容匹配

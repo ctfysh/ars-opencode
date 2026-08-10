@@ -12,7 +12,7 @@ This document maps ARS skills, commands, and modes for OpenCode.
 | `ars-reviewer` | `skills/ars-reviewer/SKILL.md` | Peer review, methodology review, calibration |
 | `ars-pipeline` | `skills/ars-pipeline/SKILL.md` | 10-stage orchestrated research-to-publication workflow |
 
-## Commands (23)
+## Commands (26)
 
 | Command | Dispatch | Category |
 |---------|----------|----------|
@@ -28,6 +28,9 @@ This document maps ARS skills, commands, and modes for OpenCode.
 | `/ars-abstract` | → `skill(name="ars-academic-paper")` | deep |
 | `/ars-disclosure` | → `skill(name="ars-academic-paper")` | deep |
 | `/ars-format` | → `skill(name="ars-academic-paper")` | quick |
+| `/ars-format-convert` | → `skill(name="ars-academic-paper")` | quick |
+| `/ars-citation-check` | → `skill(name="ars-academic-paper")` | quick |
+| `/ars-outline` | → `skill(name="ars-academic-paper")` | deep |
 | `/ars-calibrate` | → `skill(name="ars-reviewer")` | ultrabrain |
 | `/ars-3w` | → `skill(name="ars-deep-research")` | deep |
 | `/ars-academic-paper` | → `skill(name="ars-academic-paper")` | ultrabrain |

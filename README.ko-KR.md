@@ -1,21 +1,22 @@
-# OpenCode를 위한 Academic Research Skills
+# Claude Code를 위한 Academic Research Skills
 
-[![Version](https://img.shields.io/badge/version-v3.15.0-blue)](https://github.com/ctfysh/ars-opencode)
+[![Version](https://img.shields.io/badge/version-v3.19.0-blue)](https://github.com/Imbad0202/academic-research-skills/releases/tag/v3.19.0)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20696614-blue)](https://doi.org/10.5281/zenodo.20696614)
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/license-CC%20BY--NC%204.0-lightgrey)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
 
 [English](README.md) | [简体中文版](README.zh-CN.md) | [繁體中文版](README.zh-TW.md) | [日本語版](README.ja-JP.md)
 
-학술 연구를 위한 OpenCode 통합 스킬 모음으로, 연구 설계부터 논문 작성·검토·출판 준비까지의 전체 워크플로를 지원합니다.
+학술 연구를 위한 Claude Code 통합 스킬 모음으로, 연구 설계부터 논문 작성·검토·출판 준비까지의 전체 워크플로를 지원합니다.
 
-**30초 만에 설치**(OpenCode CLI / VS Code / JetBrains, v3.7.0+):
+**30초 만에 설치**(Claude Code CLI / VS Code / JetBrains, v3.7.0+):
 
 ```text
-git clone https://github.com/Imbad0202/academic-research-skills.git
+/plugin marketplace add Imbad0202/academic-research-skills
+/plugin install academic-research-skills
 ```
 
-그런 다음 OpenCode에서 `skill(name="ars-meta")`를 실행해 보거나, 사전 요건을 보려면 [빠른 설치](#빠른-설치)로 이동하세요.
+그런 다음 `/ars-plan`을 실행해 소크라테스식 대화로 논문 구조를 짜보거나, 사전 요건과 전통적인 심볼릭 링크 방식을 보려면 [빠른 설치](#빠른-설치)로 이동하세요.
 
 > **AI는 부조종사이지 조종사가 아닙니다.** 이 도구는 논문을 대신 써 주지 않습니다. 참고문헌 탐색, 인용 형식 정리, 데이터 검증, 논리적 일관성 점검과 같은 반복적이고 소모적인 작업을 지원하여, 실제로 사람의 판단이 필요한 부분 — 질문 정의, 방법 선택, 데이터가 의미하는 바의 해석, 그리고 "나는 ~라고 주장한다" 다음에 오는 문장을 쓰는 일 — 에 집중할 수 있게 합니다.
 >
@@ -45,26 +46,31 @@ v3.3은 [**PaperOrchestra**](https://arxiv.org/abs/2604.05018) (Song, Song, Pfis
 
 **사전 요건**
 
-- [OpenCode](https://docs.claude.com/en/docs/claude-code/setup) (최신 버전)
-- `ANTHROPIC_API_KEY`를 export하거나, 첫 `opencode` 실행 시 설정
+- [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) (최신 버전. 플러그인 패키징은 최근 버전을 요구합니다)
+- `ANTHROPIC_API_KEY`를 export하거나, 첫 `claude` 실행 시 설정
 - *선택:* DOCX용 Pandoc, APA 7.0 PDF용 tectonic + Source Han Serif TC (Markdown 출력은 둘 다 없어도 동작)
-- *선택(실제 Python):* 핵심 스킬(research / write / review)은 Python이 필요 없습니다 — 프롬프트 기반입니다. **실제 Python 인터프리터**는 다음에만 필요합니다: `PreToolUse` write-scope guard(선택적 서브에이전트 하드닝 — 실제 Python을 찾지 못하면 오류 없이 no-op으로 처리되고 guard는 비활성화됩니다. 핵심 스킬은 영향받지 않습니다), 그리고 Python 프로세스를 호출하는 몇 가지 옵트인 기능(revision-patch 모드, submission-package verifier, `/ars-cache-invalidate` / `/ars-mark-read` / `/ars-unmark-read` 명령). Windows에서는 `python3`가 실제 Python이 아니라 동작하지 않는 Microsoft Store placeholder인 경우가 많으니, 런처가 실제 인터프리터를 찾을 수 있도록 python.org에서(또는 `winget`으로) Python을 설치하세요. guard 런처는 POSIX 셸 스크립트이고 `hooks.json`이 이를 `bash`로 호출하므로, Windows에서는 **Git Bash**(Git for Windows에 번들됨)가 필요합니다. Git Bash가 있으면 실제 Python이 없어도 오류 없이 기능이 비활성화됩니다(guard는 조용히 no-op으로 처리됩니다). Git Bash가 없으면 OpenCode는 PowerShell로 폴백하는데, PowerShell은 `.sh` 런처를 전혀 실행할 수 없습니다: guard는 비활성화되고 `PreToolUse` 훅은 호출마다 조용히 no-op하는 대신 오류를 로깅합니다(허용된 기능 저하 — guard는 선택적이며 절대 쓰기를 막지 않지만, Git Bash 설치 전까지는 훅 오류 로그가 발생할 수 있습니다).
+- *선택(실제 Python):* 핵심 스킬(research / write / review)은 Python이 필요 없습니다 — 프롬프트 기반입니다. **실제 Python 인터프리터**는 다음에만 필요합니다: `PreToolUse` write-scope guard(선택적 서브에이전트 하드닝 — 실제 Python을 찾지 못하면 오류 없이 no-op으로 처리되고 guard는 비활성화됩니다. 핵심 스킬은 영향받지 않습니다), 그리고 Python 프로세스를 호출하는 몇 가지 옵트인 기능(revision-patch 모드, submission-package verifier, `/ars-cache-invalidate` / `/ars-mark-read` / `/ars-unmark-read` 명령). Windows에서는 `python3`가 실제 Python이 아니라 동작하지 않는 Microsoft Store placeholder인 경우가 많으니, 런처가 실제 인터프리터를 찾을 수 있도록 python.org에서(또는 `winget`으로) Python을 설치하세요. guard 런처는 POSIX 셸 스크립트이고 `hooks.json`이 이를 `bash`로 호출하므로, Windows에서는 **Git Bash**(Git for Windows에 번들됨)가 필요합니다. Git Bash가 있으면 실제 Python이 없어도 오류 없이 기능이 비활성화됩니다(guard는 조용히 no-op으로 처리됩니다). Git Bash가 없으면 Claude Code는 PowerShell로 폴백하는데, PowerShell은 `.sh` 런처를 전혀 실행할 수 없습니다: guard는 비활성화되고 `PreToolUse` 훅은 호출마다 조용히 no-op하는 대신 오류를 로깅합니다(허용된 기능 저하 — guard는 선택적이며 절대 쓰기를 막지 않지만, Git Bash 설치 전까지는 훅 오류 로그가 발생할 수 있습니다).
 
-**설치(권장):**
+**플러그인 설치(v3.7.0+, 권장):**
 
 ```text
-git clone https://github.com/Imbad0202/academic-research-skills.git
+/plugin marketplace add Imbad0202/academic-research-skills
+/plugin install academic-research-skills
 ```
 
-그런 다음 OpenCode에서 `skill(name="ars-meta")`를 실행하세요 — ARS가 스킬을 자동 발견합니다.
+**동작 확인:** `/ars-plan`을 실행하고 작업 중인 논문을 설명하세요 — ARS가 소크라테스식 대화를 시작해 논문의 장 구조를 함께 그려 줍니다. 단발성 테스트를 원하면 `/ars-lit-review "your topic"`을 시도하세요.
 
-**동작 확인:** `skill(name="ars-meta")`를 실행하고 작업 중인 논문을 설명하세요 — ARS가 소크라테스식 대화를 시작해 논문의 장 구조를 함께 그려 줍니다.
+**👉 [docs/SETUP.md](docs/SETUP.md)** — 전체 가이드: Claude Code 설치, API 키 설정, DOCX/PDF용 선택적 Pandoc/tectonic, 교차 모델 검증(`ARS_CROSS_MODEL`), 여섯 가지 설치 방법(Plugin, project skills, global skills, claude.ai Project, repo-cloned, Claude Science 가져오기).
 
-**👉 [docs/SETUP.md](docs/SETUP.md)** — 전체 가이드: OpenCode 설치, API 키 설정, DOCX/PDF용 선택적 Pandoc/tectonic, 교차 모델 검증(`ARS_CROSS_MODEL`), 설치 방법.
+**Claude Science를 사용하시나요?** 네 개의 스킬을 바로 가져올 수 있습니다: **Skills → Import from GitHub**에서 `https://github.com/Imbad0202/academic-research-skills`를 붙여넣고 **Preview** → **Import 4 skills**(이 저장소 v3.14.0+ 필요 — 가져오기 도구는 marketplace manifest에 명시된 스킬 경로를 읽습니다). 가져오기는 특정 시점의 스냅샷입니다: ARS 업데이트 후에는 다시 가져오세요. 가져온 스킬은 ARS 방법론(연구/작성/리뷰 프로토콜)을 담습니다. Claude Code 전용 메커니즘 — slash commands, hooks, 서브에이전트 오케스트레이션 — 은 이전되지 않습니다. 자세한 내용은 [docs/SETUP.md](docs/SETUP.md) Method 5를 참조하세요.
+
+**Pi를 사용하시나요?** `pi install git:github.com/Imbad0202/academic-research-skills`로 저장소 내 커뮤니티 유지보수 wrapper를 설치할 수 있습니다. 원본 ARS 콘텐츠를 기준으로 유지하며 Pi 전용 오케스트레이션 및 hook 제한을 문서화합니다. 자세한 내용은 [`pi/README.md`](pi/README.md)를 참조하세요.
+
+**Codex CLI를 사용하시나요?** 대신 자매 배포판을 설치하세요: [`Imbad0202/academic-research-skills-codex`](https://github.com/Imbad0202/academic-research-skills-codex) — 동일한 워크플로 콘텐츠를, `ars-*` 별칭을 갖는 단일 `$academic-research-suite` 스킬로 Codex 네이티브 패키징한 것입니다.
 
 ## 성능 & 비용
 
-**👉 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)** — 모드별 토큰 예산, 전체 파이프라인 추정치(15,000 단어 논문 기준 약 $4–6), 권장 OpenCode 설정(Auto 모드. Agent Team 선택).
+**👉 [docs/PERFORMANCE.md](docs/PERFORMANCE.md)** — 모드별 토큰 예산, 전체 파이프라인 추정치(15,000 단어 논문 기준 약 $4–6), 권장 Claude Code 설정(Auto 모드. Agent Team 선택).
 
 ## 가이드 & 글
 
@@ -77,13 +83,15 @@ git clone https://github.com/Imbad0202/academic-research-skills.git
 
 - **Deep Research** — 소크라테스식 가이드 모드, PRISMA 체계적 문헌고찰, 의도 감지, 대화 건강도 모니터링, 선택적 교차 모델 DA, Semantic Scholar API 검증을 갖춘 13개 에이전트 연구팀.
 - **Academic Paper** — Style Calibration, Writing Quality Check, LaTeX 하드닝, 시각화, 수정 코칭, 인용 변환, anti-leakage 프로토콜, VLM 그림 검증을 갖춘 12개 에이전트 논문 작성.
-- **Academic Paper Reviewer** — 0–100 품질 루브릭(EIC + 동적 리뷰어 3명 + Devil's Advocate), 양보 임계값 프로토콜, 공격 강도 보존, 선택적 교차 모델 DA 비평 / 캘리브레이션, R&R 추적 매트릭스, 읽기 전용 제약을 갖춘 7개 에이전트 다관점 동료 심사.
+- **Academic Paper Reviewer** — 0–100 품질 루브릭(Journal-Fit Reviewer + 동적 리뷰어 3명 + Devil's Advocate), 양보 임계값 프로토콜, 공격 강도 보존, 선택적 교차 모델 DA 비평 / 캘리브레이션, R&R 추적 매트릭스, 읽기 전용 제약을 갖춘 7개 에이전트 다관점 동료 심사.
 - **Academic Pipeline** — 적응형 체크포인트, 주장 검증, Material Passport, 선택적 `repro_lock`, 선택적 교차 모델 무결성 검증, 대화 중 강화, 점수 궤적 추적을 갖춘 10단계 파이프라인 오케스트레이터.
 - **Data Access Level Metadata** (v3.3.2+) — 모든 스킬이 `data_access_level`(`raw` / `redacted` / `verified_only`)을 선언하며, `scripts/check_data_access_level.py`로 강제됩니다. Anthropic의 automated-w2s-researcher (2026)에서 패턴을 차용했습니다. 자세한 내용은 [`shared/ground_truth_isolation_pattern.md`](shared/ground_truth_isolation_pattern.md)를 참조하세요.
 - **Task Type Annotation** (v3.3.2+) — 모든 스킬이 `task_type`(`open-ended` 또는 `outcome-gradable`)을 선언합니다. 현재 모든 ARS 스킬은 `open-ended`입니다.
 - **Benchmark Report Schema** (v3.3.5+) — 정직한 벤치마크 비교를 위한 JSON Schema와 린트입니다. 자세한 내용은 [`shared/benchmark_report_pattern.md`](shared/benchmark_report_pattern.md)를 참조하세요.
 - **Artifact Reproducibility Lockfile** (v3.3.5+) — Material Passport의 선택적 `repro_lock` 하위 블록. **재현 보장이 아니라 구성 문서화입니다** — LLM 출력은 바이트 단위로 재현 가능하지 않습니다. 자세한 내용은 [`shared/artifact_reproducibility_pattern.md`](shared/artifact_reproducibility_pattern.md)를 참조하세요.
 - **Experiment Provenance Intake** (#260) — Material Passport의 선택적 `experiment_provenance[]`는 연구자가 **외부에서** 실행한 실험을 기록하며(ARS는 절대 실험을 실행하지 않습니다), 원고의 주장은 `claim_intent_manifest.planned_experiment_ids[]`를 통해 이에 연결됩니다. 무결성 게이트(Stage 2.5/4.5)는 실험 기반 각 주장을 선언된 provenance와 대조해 검증합니다 — `ALIGNED` / `OVERSTATED` / `NOT_SUPPORTED_BY_PROVENANCE` / `PROVENANCE_INSUFFICIENT` — **실험 자체가 옳았는지는 판단하지 않습니다**. fail-closed `experiment_intake_declaration`은 "실험을 실행했는가?"를 명시적인 Stage 1 결정으로 만듭니다(문헌 전용 실행조차 `no_experiments_declared`를 선언). 자세한 내용은 [`shared/handoff_schemas.md`](shared/handoff_schemas.md)의 §"Experiment Provenance Intake (#260)"를 참조하세요.
+
+**무결성 및 검증의 경계:** ARS는 원고와 보고된 연구 과정을 점검합니다. 인용의 존재, 주장-출처 정합성, 보고된 방법론, 선언된 실험 결과와 원고 주장의 정합성, 그림·표의 충실성, 보고·절차·제출 패키지 준수를 다루며 일부 점검은 표본 기반이거나 LLM 판단을 사용합니다. ARS는 절차가 실제로 수행되었는지, 원자료가 진짜인지, 결과가 재현되는지를 **입증하지 않습니다**. 조작된 내용이 일관되게 보고되면 이러한 점검을 통과할 수 있습니다. 자세한 내용은 [POSITIONING.md의 "Integrity checks and the empirical-work boundary"](POSITIONING.md#integrity-checks-and-the-empirical-work-boundary)를 참조하세요.
 
 ---
 
@@ -99,7 +107,7 @@ git clone https://github.com/Imbad0202/academic-research-skills.git
 | [Final Paper (ZH)](examples/showcase/full_paper_zh_apa7.pdf) | 중국어 버전, APA 7.0 |
 | [Integrity Report — Pre-Review](examples/showcase/integrity_report_stage2.5.pdf) | Stage 2.5: 날조된 참고문헌 15건 + 통계 오류 3건 적발 |
 | [Integrity Report — Final](examples/showcase/integrity_report_stage4.5.pdf) | Stage 4.5: 회귀 없음 확인 |
-| [Peer Review Round 1](examples/showcase/stage3_review_report.pdf) | EIC + 리뷰어 3명 + Devil's Advocate |
+| [Peer Review Round 1](examples/showcase/stage3_review_report.pdf) | Journal-Fit Reviewer + 리뷰어 3명 + Devil's Advocate |
 | [Re-Review](examples/showcase/stage3prime_rereview_report.pdf) | 수정 후 검증 |
 | [Peer Review Round 2](examples/showcase/stage3_review_report_r2.pdf) | 후속 심사 |
 | [Response to Reviewers](examples/showcase/response_to_reviewers_r2.pdf) | 항목별 저자 응답 |
@@ -184,7 +192,7 @@ You: "status"
 #### Academic Paper Reviewer (6개 모드)
 
 ```
-"Review this paper"                                   → full 모드 (EIC + R1/R2/R3 + Devil's Advocate)
+"Review this paper"                                   → full 모드 (Journal-Fit Reviewer + R1/R2/R3 + Devil's Advocate)
 "Quick assessment of this paper"                      → quick 모드
 "Guide me to improve this paper"                      → guided 모드
 "Check the methodology"                               → methodology-focus 모드
@@ -245,9 +253,9 @@ You: "status"
 
 ### Academic Paper Reviewer (v1.10.0)
 
-**0-100 품질 루브릭**을 갖춘 7개 에이전트 다관점 심사. 모드: full, re-review, quick, methodology-focus, guided, calibration. **결정 매핑:** ≥80 Accept, 65-79 Minor Revision, 50-64 Major Revision, <50 Reject. 1차 심사팀 대 좁은 re-review 팀 경계: ARCHITECTURE.md §3 Stage 3 / Stage 3' 참조.
+**0-100 품질 루브릭**을 갖춘 7개 에이전트 다관점 심사. 모드: full, re-review, quick, methodology-focus, guided, calibration. **결정 매핑:** ≥80 Accept, 65-79 Minor Revision, 50-64 Major Revision, <50 Reject. 1차 심사 패널 대 계약 기반 re-review 디스패치 경계: ARCHITECTURE.md §3 Stage 3 / Stage 3' 참조.
 
-### Academic Pipeline (v3.15.0)
+### Academic Pipeline (v3.19.0)
 
 무결성 검증, 2단계 심사, 소크라테스식 코칭, 협업 평가를 갖춘 10단계 오케스트레이터. 파이프라인 보장: 모든 단계는 사용자 확인 체크포인트를 요구하며, 무결성 검증(Stage 2.5 + 4.5)은 건너뛸 수 없고, R&R Traceability Matrix(Schema 11)는 저자의 수정 주장을 독립적으로 검증합니다. v3.4는 Stage 2.5 / 4.5에 Compliance Agent(PRISMA-trAIce + RAISE)를 추가했습니다. v3.5는 모든 FULL/SLIM 체크포인트와 파이프라인 완료 시점에 **Collaboration Depth Observer**(`collaboration_depth_agent`, 자문 전용 — 절대 차단하지 않음)를 추가합니다. 필수(MANDATORY) 무결성 게이트(2.5 / 4.5)는 컴플라이언스 점검이 희석되지 않도록 observer를 명시적으로 건너뜁니다. Wang & Zhang (2026), IJETHE 23:11에 기반합니다. 에이전트·산출물·게이트를 포함한 단계별 매트릭스: ARCHITECTURE.md §3 참조.
 
@@ -316,7 +324,7 @@ https://github.com/Imbad0202/academic-research-skills
 
 **Cheng-I Wu** (吳政宜) — 저자 및 메인테이너
 
-**[aspi6246](https://github.com/aspi6246)** — 기여자. v3.1 최적화는 [OpenCode-Code-Skills-for-Academics](https://github.com/aspi6246/OpenCode-Code-Skills-for-Academics)의 패턴에서 영감을 받았습니다: 읽기 전용 제약 패턴, 일급(first-class) 설계로서의 안티패턴 성문화, 인지 프레임워크 접근(절차가 아니라 "어떻게 생각할지" 교육), 그리고 lean 스킬 크기 철학.
+**[aspi6246](https://github.com/aspi6246)** — 기여자. v3.1 최적화는 [Claude-Code-Skills-for-Academics](https://github.com/aspi6246/Claude-Code-Skills-for-Academics)의 패턴에서 영감을 받았습니다: 읽기 전용 제약 패턴, 일급(first-class) 설계로서의 안티패턴 성문화, 인지 프레임워크 접근(절차가 아니라 "어떻게 생각할지" 교육), 그리고 lean 스킬 크기 철학.
 
 **[mchesbro1](https://github.com/mchesbro1)** — 기여자. `academic-paper-reviewer/references/top_journals_by_field.md`를 위한 IS Basket of 8 저널을 최초로 제안하고 초안을 작성했습니다([Issue #5](https://github.com/Imbad0202/academic-research-skills/issues/5)).
 
@@ -330,13 +338,35 @@ https://github.com/Imbad0202/academic-research-skills
 
 **[Yaobin29](https://github.com/Yaobin29)** — 기여자. [PR #433](https://github.com/Imbad0202/academic-research-skills/pull/433)에서 리뷰어 응답 도구를 제안했습니다. `deep-research three-way-scan` 모드와 `academic-paper rebuttal-audit` 모드(해당 PR의 `audit` 개념을 발전시킨 기능)가 v3.12.1에서 정식으로 통합되었습니다.
 
+**[ktao732084-arch](https://github.com/ktao732084-arch)** — 기여자. `academic-paper`의 disclosure 시스템에 9개의 의학 출판 정책 대상, 대상별 필수 사실 입력 수집, fail-closed 독립형 렌더링을 추가해 확장했습니다([Issue #596](https://github.com/Imbad0202/academic-research-skills/issues/596), [PR #599](https://github.com/Imbad0202/academic-research-skills/pull/599)). 또한 EQUATOR 임상 보고 참고자료에 CARE, STARD, TRIPOD+AI 요약 지침과 fail-closed 연구 설계 라우팅을 추가했습니다([Issue #594](https://github.com/Imbad0202/academic-research-skills/issues/594), [PR #601](https://github.com/Imbad0202/academic-research-skills/pull/601)). 아울러 독립형 중국어 문헌 리졸버, API 프로토콜, 합성 전송 fixture 테스트 스위트를 설계하고 기여했습니다([Issue #595](https://github.com/Imbad0202/academic-research-skills/issues/595), [PR #600](https://github.com/Imbad0202/academic-research-skills/pull/600)).
+
 ---
 
 ## 변경 이력
 
-### v3.14.0 (2026-07-02) — OpenCode Science importability, eval-comment rendering, prompt-debt retirement
+### v3.19.0 (2026-07-22) — 개정 라운드 클레임 드리프트 가드, PDF 읽기 무결성 프리플라이트, read-scope 어테스테이션
 
-> 이식성과 다듬기에 초점을 둔 릴리스로, 스킬 동작 변경은 없습니다. **추가:** OpenCode Science 가져오기 지원 — marketplace manifest가 스킬 경로를 명시적으로 선언하여, symlink된 `skills/` 디렉터리를 탐색할 수 없는 GitHub API 기반 가져오기 도구(OpenCode Science "Import from GitHub", Windows 체크아웃)에서도 네 개의 스킬이 모두 인식됩니다. OpenCode Science에서 엔드투엔드로 검증되었으며 README + SETUP에 가져오기 가이드가 추가되었습니다(#480). eval-harness PR 코멘트는 원시 JSON 전체 붙여넣기 대신 한 줄 판정 + 태스크별 테이블 + `<details>`로 접힌 JSON으로 렌더링됩니다 — 표시 계층만의 변경으로, 게이트 로직은 바이트 단위로 동일합니다(#479). **변경:** 2026-07 harness-retirement 감사에 따라 네 개의 작성 계열 에이전트에서 만료된 writing-harness 스캐폴드를 제거(#476/#477 → #478, 프롬프트 순 −111줄); PR이 새 최상위 디렉터리를 추가할 때 platform-ports 정책을 안내하는 remind-don't-block 방식의 Platform Port Reminder 추가(#473). **문서:** devCharlotte의 네이티브 검수 한국어 README(#469/#471); GitHub Copilot repository instructions(#465); Skip Permissions 대신 auto permission mode 권장(#464). `[Unreleased]`에 누적된 16개 백로그 항목(코드는 모두 v3.13.0 태그 이전에 반영됨 — diff/patch revision mode #390, submission-package verifier #394, eval gold sets #215/#216 등)이 버전 기록으로 통합되었습니다. 자세한 내용은 `CHANGELOG.md`를 참조하세요. `academic-pipeline`은 스위트와 함께 v3.14.0으로, 나머지 세 스킬 버전은 변경 없습니다.
+> **추가**: 3 개의 advisory-or-opt-in 무결성 계층과 런처 수정. **개정 라운드 클레임 드리프트 가드(#569/#570)**: 클레임 강도 사다리(`is associated with < predicts < causes` 를 권한을 부여하는 로드맵 항목 없이 조용히 이동하지 않음)를 개정 드래프팅과 새 advisory Phase E6 에 연결하고, 결정론적 수치/인용 토큰 보존 체커를 추가 — #390 honest-claim 잔여(수정된 블록 내부에 무결성 검사가 없던 문제)의 인식적 절반과 토큰 절반을 닫음. 현재 프런티어 모델에서 베이스라인을 먼저 측정(`evals/heldout/revision_claim_drift/`), 메커니즘 형태는 [Yila-AI/sci-ssci-skills](https://github.com/Yila-AI/sci-ssci-skills) 에 귀속. **PDF 읽기 무결성 프리플라이트(#512)**: 3 신호 페이지 수 교차 검사로 잘리거나 페이지가 어긋난 PDF 읽기가 겉보기에 유효한 `page` 앵커를 만들지 못하게 함. **read_scope 어테스테이션(#513)**: 사람 읽음 원장에 대한 선택적 정직 커버리지 선언(`full_text` / `sections` / `abstract_only` / `toc_only`)으로 파이널라이저의 인용 승격을 read-scope 인식형으로 만듦. **런처 watchdog 수정(#545)**: 정상적인 PreToolUse write-scope-guard 호출을 wall-clock 전체 동안 막던 파이프 정지를 제거. 스위트 → v3.19.0; 기반 3 스킬 버전은 변경 없음.
+
+### v3.18.0 (2026-07-18) — 자기개선 서베이 통합
+
+> **추가**: Ren et al.(2026, arXiv:2607.13104)에서 동기를 얻은 8가지 품질 메커니즘 — 하위질문 범위 바인딩＋Phase E 범위 정합 어드바이저리(#547), 검색 범위로 한정된 novelty 주장＋E5 분류(#548, 모두 advisory-only, MANDATORY 체크포인트에서 행 단위 표시); Stage 2.5 위험 계층화 클레임 검증(HIGH-IMPACT 전수＋랜덤 센티널, #549); 인용 검증 게이트에 캐시 연결＋신선도 어드바이저리＋opt-in 실시간 재검증(#541); 동의 기반 크로스모델 리뷰어 좌석(고정 5석 중 1석을 다른 모델 패밀리로, #540)과 재심사 심판 독립성＋Judge Record(#539); 라우팅/게이트 강건성 평가 시드셋(#550); 서베이 자체를 세 번째 human-in-the-loop 문헌 앵커로 추가(#542). 서베이 트랙과 별개로 #544 SessionStart 업데이트 알림도 탑재(설치 버전이 main보다 뒤처지면 `/plugin update` 안내; `ARS_UPDATE_CHECK=0`으로 비활성화). `academic-pipeline`은 스위트를 따라 v3.18.0으로; 나머지 세 스킬 버전은 불변.
+
+### v3.17.0 (2026-07-16) — 파이프라인 경계 시맨틱스, 정규 크로스모델 핸드오프 엔벨로프, 실행 가능한 패널 체커
+
+> **수정:** #528의 두 가지 불명확한 파이프라인 경계 해소 — Stage 5의 "finalize 전 항상 MANDATORY"는 이제 Stage 4.5 통과와 Stage 5 파견 사이의 단 하나의 체크포인트(진입 게이트)만을 가리키도록 정의되었고, Stage 6에는 종료 확인 어휘(`finish`/`end`/`done`/`confirm`)와 명시적 거절 경로가 추가되었습니다. 다섯 개의 파이프라인 표면 모두 전체 파일 sha256 콘텐츠 잠금을 갖게 되어(#529), 앞으로의 프롬프트 표면 드리프트는 동일 커밋에서 해시를 갱신하지 않는 한 CI에서 실패합니다. 블라인드 체크포인트 전송이 디스패치 계층으로 이동(#523) — 원래 Bucket A 체크포인트 소유자가 크로스모델 전송을 직접 실행하도록 되어 있었으나 런타임 Bash 차단 아래에서는 실행 불가능했습니다. 이제 디스패치 계층이 전송 호출을 담당합니다. **추가:** 정규 `[CROSS-MODEL-HANDOFF v1]` 엔벨로프 + 규범적 Python 문법(#527)이 그동안 프로즈로만 강제되던 owner→dispatcher→owner 전송 경로를 대체하여, 합의/불일치/형식 오류 결과 라우팅을 세 체크포인트 소유자 전체에 고정합니다. #514 도구 허용 목록의 드리프트 방지 잠금(#524, 74개 뮤테이션 테스트)은 에이전트 본체와 그 미러를 대칭적으로 수정해 Bash를 조용히 재추가하는 드리프트 경로를 막습니다. 실행 가능한 sprint-contract 패널 체커(#510)는 1차 산출물로부터 v3.6.2의 2단계 결정을 재계산하고 다수결 공식의 전사 오류를 포착합니다. 기계 판독 가능한 degradation registry(#511 Part A)는 스위트 내 모든 우아한 성능 저하 메커니즘을 색인화하며, 인용 검증 게이트를 위한 hermetic transport-fixture 통합 테스트(#511 Part B)가 네 개의 리졸버 클라이언트를 체크인된 합성 API 응답에 대해 엔드투엔드로 검증합니다. `academic-pipeline`은 스위트를 따라 v3.17.0으로, 나머지 세 스킬 버전은 변경 없습니다.
+
+### v3.16.0 (2026-07-12) — 모델 계층화, 크로스모델 게이트 강화, WP 어드바이저리 정밀화
+
+> **추가:** 옵트인 모델 계층화(#517) — 새 `ARS_MODEL_TIERING` 스위치에 두 방향(`economy`: 13개 실행형 에이전트를 세션 모델보다 한 단계 아래로 파견, 하한은 Opus급; `quality-boost`: 무결성 게이트와 최종 리뷰 표면의 판단형 에이전트를 프런티어 단계로 상향); 미설정 시 기존 동작과 바이트 동일하며, 동결된 39개 에이전트 분류는 새 매니페스트 + lint로 고정. 크로스모델 게이트 강화(#518) — 위험 계층화 샘플링(HIGH-IMPACT 참고문헌은 두 게이트에서 100% 검증), 두 비가역 결정 지점(설계 동결 + 최종 편집 결정)의 블라인드 불일치 점검, 검증 모델 id 상태 허용 목록, 승격 베이크오프 프로토콜; 한때 계획됐던 범용 6번째 리뷰어는 연기가 아니라 폐기. GPT-5.6 Sol을 잠정 크로스모델 검증자로 등재하고 명시적 reasoning-effort 제어 추가(#515). devCharlotte 님이 제안한 한국어 트리거 키워드 + 라우팅 경계 픽스처(#452/#509). 논문 작성 측에 CARS 서론 수사 + 제목 설계 레퍼런스(#500). **변경:** WP 연구질문 어드바이저리를 명사 치환 테스트로 20개 셸 표 밖까지 일반화(#501)하고 장식형 제목 셸을 잡도록 면제 조항을 정밀화(#505) — held-out 누락률 0.34–0.38 → 0.094, 오발화 0/16 유지; 리뷰어 캘리브레이션 프로토콜에 LLM 심사의 관대화 방향 기재(FARS 앵커, #484); OpenAlex API 키 인증 + 예산 인지 429 처리 + arXiv ToU 정렬 백오프(#495/#496). **문서:** THIRD_PARTY.md 커뮤니티 디렉터리(#497/#498). `academic-pipeline`은 스위트를 따라 v3.16.0으로, 나머지 세 스킬 버전은 변경 없습니다.
+
+### v3.15.0 (2026-07-04) — 릴리스 게이트 강화, 프롬프트 부채 정리 2차, 드리프트 방지 잠금
+
+> 릴리스 규율과 품질 위생 중심의 릴리스로, 스킬 동작 변경은 없습니다. **추가:** 세 가지 CI 게이트 — CHANGELOG-covers-merges 태그 전 게이트(#483), version-consistency invariant 9-11 및 태그 시점 재실행 게이트(#487), SessionStart 안내 목록을 실제 16개 명령 목록에 고정하는 command-invariants 게이트(#486) — 그리고 두 가지 드리프트 방지 잠금: Phase Boundary enforcement 문장을 23개 Bucket A 에이전트 블록 전체에 축자 고정하고, SETUP 크로스모델 예시를 상호 및 정준 모델 표에 고정(#491 → #492). **변경:** 프롬프트 부채 정리 2차는 1차에서 미뤄진 17개 에이전트를 정밀 감사(#489 → #490): 두 socratic_mentor의 실제 동작하는 자기모순(만료된 "15라운드 중단 권고" 규칙 vs 문서화된 일반적 20-30라운드) 수정, 저장소 전체 29곳의 만료된 enforcement 상태 문장 수정, 7개 에이전트의 few-shot 및 중복 프로세스 스캐폴드 정리 — 4개 배치 병렬 감사 + 독립 codex 크로스모델 챌린지로 검증. 감사 보고서는 `audits/` 아래. **수정:** DOI 배지를 shields.io에서 제공(#482). `academic-pipeline`은 스위트를 따라 v3.15.0으로, 나머지 세 스킬 버전은 변경 없습니다.
+
+### v3.14.0 (2026-07-02) — Claude Science importability, eval-comment rendering, prompt-debt retirement
+
+> 이식성과 다듬기에 초점을 둔 릴리스로, 스킬 동작 변경은 없습니다. **추가:** Claude Science 가져오기 지원 — marketplace manifest가 스킬 경로를 명시적으로 선언하여, symlink된 `skills/` 디렉터리를 탐색할 수 없는 GitHub API 기반 가져오기 도구(Claude Science "Import from GitHub", Windows 체크아웃)에서도 네 개의 스킬이 모두 인식됩니다. Claude Science에서 엔드투엔드로 검증되었으며 README + SETUP에 가져오기 가이드가 추가되었습니다(#480). eval-harness PR 코멘트는 원시 JSON 전체 붙여넣기 대신 한 줄 판정 + 태스크별 테이블 + `<details>`로 접힌 JSON으로 렌더링됩니다 — 표시 계층만의 변경으로, 게이트 로직은 바이트 단위로 동일합니다(#479). **변경:** 2026-07 harness-retirement 감사에 따라 네 개의 작성 계열 에이전트에서 만료된 writing-harness 스캐폴드를 제거(#476/#477 → #478, 프롬프트 순 −111줄); PR이 새 최상위 디렉터리를 추가할 때 platform-ports 정책을 안내하는 remind-don't-block 방식의 Platform Port Reminder 추가(#473). **문서:** devCharlotte의 네이티브 검수 한국어 README(#469/#471); GitHub Copilot repository instructions(#465); Skip Permissions 대신 auto permission mode 권장(#464). `[Unreleased]`에 누적된 16개 백로그 항목(코드는 모두 v3.13.0 태그 이전에 반영됨 — diff/patch revision mode #390, submission-package verifier #394, eval gold sets #215/#216 등)이 버전 기록으로 통합되었습니다. 자세한 내용은 `CHANGELOG.md`를 참조하세요. `academic-pipeline`은 스위트와 함께 v3.14.0으로, 나머지 세 스킬 버전은 변경 없습니다.
 
 ### v3.13.0 (2026-06-18) — Hook portability, provider-agnostic verification, guard correctness
 
@@ -415,9 +445,9 @@ https://github.com/Imbad0202/academic-research-skills
 - **#105 — v3.7.3 contamination_signals 백필 마이그레이션 도구**(2026-05-15). `scripts/migrate_literature_corpus_to_v3_7_3.py`가 v3.7.3 이전 passport 전반에서 두 contamination 신호를 소급 계산.
 - **#115 — Semantic Scholar 클라이언트 성숙도**(2026-05-15). `scripts/semantic_scholar_client.py`가 1-req/s throttle(`S2_API_KEY` 감지 시 0.1s로 하락), URLError 시 outage latch, 그리고 장기 교차 passport 배치용 `reset_outage_latch()`를 추가.
 
-### v3.7.0 (2026-05-05) — OpenCode Plugin Packaging
+### v3.7.0 (2026-05-05) — Claude Code Plugin Packaging
 
-> 플러그인 패키징 업그레이드: ARS가 이제 `/plugin marketplace add Imbad0202/academic-research-skills` + `/plugin install academic-research-skills`로 OpenCode CLI / VS Code / JetBrains에 한 줄로 설치됩니다. 전통적인 `git clone` + `~/.claude/skills/` 경로로 연결하는 방식도 계속 동작합니다 — 두 트랙 모두 일급입니다.
+> 플러그인 패키징 업그레이드: ARS가 이제 `/plugin marketplace add Imbad0202/academic-research-skills` + `/plugin install academic-research-skills`로 Claude Code CLI / VS Code / JetBrains에 한 줄로 설치됩니다. 전통적인 `git clone` + `~/.claude/skills/` 경로로 연결하는 방식도 계속 동작합니다 — 두 트랙 모두 일급입니다.
 
 - **플러그인 manifest + marketplace 메타데이터**(Phase 1, PR #68). `.claude-plugin/plugin.json`이 스위트를 선언(`skills/` 디렉터리에서 상대 symlink로 자동 발견되는 4개 스킬). `.claude-plugin/marketplace.json`이 플러그인을 등록해 단일 GitHub 호스팅 엔드포인트가 marketplace 목록과 플러그인 소스를 모두 제공. README + `README.zh-TW.md` + `docs/SETUP.md`가 dual-track 설치 지침을 담음.
 - **10개 슬래시 명령**(`commands/ars-*.md`, Phase 2.1, PR #69)이 `MODE_REGISTRY.md` 항목을 `/ars-<mode>` 트리거에 매핑. 모델 라우팅은 각 명령의 frontmatter에 고정 — `full`과 `revision-coach`에는 `opus`(아키텍처 / 검토 해석 깊이), 나머지 8개에는 `sonnet`. 프로젝트 정책에 따라 Haiku 없음.
@@ -471,7 +501,7 @@ https://github.com/Imbad0202/academic-research-skills
 
 ### v3.6.3 (2026-04-23) — Opt-in Passport Reset Boundary
 
-- **옵트인 passport reset boundary**(`ARS_PASSPORT_RESET=1`). 모든 FULL 체크포인트를 컨텍스트 리셋 경계로 승격. 새 `resume_from_passport=<hash>` 모드로 사용자가 Material Passport 원장만으로 새 OpenCode 세션에서 재개 가능. 플래그 ON인 `systematic-review` 모드는 모든 FULL 체크포인트에서 리셋을 필수로 만듦; 다른 모드는 리셋을 플래그 게이트된 기본값으로 취급. 플래그 OFF는 v3.6.3 이전 동작을 바이트 단위로 보존.
+- **옵트인 passport reset boundary**(`ARS_PASSPORT_RESET=1`). 모든 FULL 체크포인트를 컨텍스트 리셋 경계로 승격. 새 `resume_from_passport=<hash>` 모드로 사용자가 Material Passport 원장만으로 새 Claude Code 세션에서 재개 가능. 플래그 ON인 `systematic-review` 모드는 모든 FULL 체크포인트에서 리셋을 필수로 만듦; 다른 모드는 리셋을 플래그 게이트된 기본값으로 취급. 플래그 OFF는 v3.6.3 이전 동작을 바이트 단위로 보존.
 - Schema 9가 두 항목 종류(`kind: boundary` + `kind: resume`)를 갖는 append-only `reset_boundary[]` 원장을 획득. 해시는 self-reference 안전을 위한 정규 placeholder와 함께 JSON Canonical Form + SHA-256 사용. 선택적 `pending_decision`이 MANDATORY 분기 선택을 처리.
 - 새 `scripts/check_passport_reset_contract.py` CI 린트: 플래그를 언급하는 모든 곳은 권위 있는 프로토콜 문서로의 포인터를 같은 위치에 두어야 함.
 - 프로토콜 문서: `academic-pipeline/references/passport_as_reset_boundary.md`.
@@ -517,7 +547,7 @@ v3.5.1은 Socratic Mentor에 옵트인 정직성 프로브(`ARS_SOCRATIC_READING
 ### v3.3.6 (2026-04-15) — README Streamlining + ARCHITECTURE doc
 
 - `docs/ARCHITECTURE.md`를 파이프라인 구조(흐름, 매트릭스, 데이터 접근, 의존성 그래프, 품질 게이트, 모드)의 단일 진실 원천으로 추가. PR #18을 통해 main에 머지.
-- `docs/SETUP.md`(사전 요건, API 키, Pandoc/tectonic, 교차 모델 검증, 설치 방법)와 `docs/PERFORMANCE.md`(토큰 예산, 권장 OpenCode 설정)를 추가. README는 인라인 대신 둘 모두로 링크.
+- `docs/SETUP.md`(사전 요건, API 키, Pandoc/tectonic, 교차 모델 검증, 설치 방법)와 `docs/PERFORMANCE.md`(토큰 예산, 권장 Claude Code 설정)를 추가. README는 인라인 대신 둘 모두로 링크.
 - README 간소화: ASCII 파이프라인 다이어그램과 16개 핵심 기능 목록 제거(ARCHITECTURE.md로 대체); Skill Details 절은 이제 버전 번호를 고정하고 에이전트별 명단은 ARCHITECTURE.md §3을 가리킴.
 - 참고: 어떤 스킬에도 기능 변경 없음. 순수 문서 재구성. 스위트 버전 `3.3.6`으로 상향.
 
@@ -569,7 +599,7 @@ Lu et al. (2026, *Nature* 651:914-919) — 블라인드 동료 심사를 통과�
 
 - **7-mode AI Research Failure Mode Checklist** — 의심되는 구현 버그, 환각된 결과, 지름길 의존, 버그를 통찰로, 방법론 날조, 프레임 고착에 대해 Stage 2.5/4.5에서 파이프라인을 차단. 기존 5종 인용 환각 분류를 확장.
 - **Reviewer Calibration Mode**(academic-paper-reviewer v1.8) — 사용자 제공 골드셋에 대한 옵트인 FNR/FPR/balanced-accuracy 측정. 5× ensembling, 교차 모델 기본 ON, 세션 범위 신뢰도 공개.
-- **Disclosure Mode**(academic-paper v2.9) — venue별 AI 사용 명시문 생성기. v1은 ICLR, NeurIPS, Nature, Science, ACL, EMNLP 커버.
+- **Disclosure Mode**(academic-paper v2.9) — 기본 venue 경로는 `REQUIRED`, `ACTION_ONLY`, `NOT_REQUIRED`, `UNKNOWN` 적용성 결과와 필요한 경우 명시적 유형화 중단 상태를 반환하고, policy-anchor 경로는 별도의 anchor 전용 렌더링 계약을 사용. v1은 ICLR, NeurIPS, Nature, Science, ACL, EMNLP 커버. (이후 확장: v2 데이터베이스(#596)는 9개 의학 출판 정책 대상 — ICMJE, NEJM, The Lancet, JAMA, BMJ, PLOS, Frontiers, 그리고 데이터베이스 최초의 중국어 정책 대상 2건(출판사 전체에 적용되는 中华护理杂志社 항목과 단일 저널 国际眼科杂志) — 을 추가.)
 - **Early-Stopping Criterion**(academic-pipeline v3.1) — 파이프라인 시작 시 수렴 점검 + 예산 투명성.
 - **Fidelity-Originality Mode Spectrum** — Lu 2026 Fig 1c에 따라 3개 스킬 전반의 모든 모드를 분류.
 - 새 버전: academic-paper v2.9, academic-paper-reviewer v1.8, academic-pipeline v3.1
@@ -580,7 +610,7 @@ Lu et al. (2026, *Nature* 651:914-919) — 블라인드 동료 심사를 통과�
 
 ### v3.1 (2026-04-06) — Anti-Context-Rot + Cognitive Frameworks + Lean Size
 
-[aspi6246/OpenCode-Code-Skills-for-Academics](https://github.com/aspi6246/OpenCode-Code-Skills-for-Academics)의 패턴에서 영감을 받음.
+[aspi6246/Claude-Code-Skills-for-Academics](https://github.com/aspi6246/Claude-Code-Skills-for-Academics)의 패턴에서 영감을 받음.
 
 **Wave 1: Anti-Context-Rot Anchors**
 - 4개 스킬 전반의 명시적 안티패턴 29개("Why It Fails" + "Correct Behavior"를 갖는 표 형식, 스킬당 7-8개)
