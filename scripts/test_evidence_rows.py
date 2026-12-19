@@ -1460,21 +1460,25 @@ def test_source_replay_checks_hidden_off_page_rows(
         assert "EVR-PAGE-0025" in rendered or r"EVR\-PAGE\-0025" in rendered
 
 
+def _hostile_row(input_fixture: dict[str, Any], text: str) -> dict[str, Any]:
+    return er.build(
+        _raw_row(
+            input_fixture,
+            anchor_value="missing",
+            claim__text=text,
+            detail=text,
+            source__display_label=text,
+        ),
+        None,
+    )
+
+
 def test_line_separators_newlines_tabs_and_bidi_are_visible_data_not_structure(
     input_fixture: dict[str, Any]
 ) -> None:
     _runtime_required()
     hostile = "first\n## forged\tcell\u202eRTL\u2028line\u2029paragraph"
-    row = er.build(
-        _raw_row(
-            input_fixture,
-            anchor_value="missing",
-            claim__text=hostile,
-            detail=hostile,
-            source__display_label=hostile,
-        ),
-        None,
-    )
+    row = _hostile_row(input_fixture, hostile)
     markdown = er.render_markdown([row])
     html_output = er.render_html([row])
     for rendered in (markdown, html_output):
@@ -1497,40 +1501,23 @@ def test_c1_nel_csi_and_osc_are_visible_ascii_not_raw_controls(
     input_fixture: dict[str, Any],
 ) -> None:
     _runtime_required()
-    hostile = f"before{codepoint}after"
-    row = er.build(
-        _raw_row(
-            input_fixture,
-            anchor_value="missing",
-            claim__text=hostile,
-            detail=hostile,
-            source__display_label=hostile,
-        ),
-        None,
-    )
+    row = _hostile_row(input_fixture, f"before{codepoint}after")
     for rendered in (er.render_markdown([row]), er.render_html([row])):
         assert codepoint not in rendered
         assert escape in rendered
+
+
+_AUTOLINK_PROBE_PAYLOAD = (
+    "https://evil.example/path user@example.com ftp://evil.example/file "
+    "javascript:alert(1)"
+)
 
 
 def test_gfm_bare_urls_emails_and_schemes_cannot_autolink(
     input_fixture: dict[str, Any]
 ) -> None:
     _runtime_required()
-    payload = (
-        "https://evil.example/path user@example.com ftp://evil.example/file "
-        "javascript:alert(1)"
-    )
-    row = er.build(
-        _raw_row(
-            input_fixture,
-            anchor_value="missing",
-            claim__text=payload,
-            detail=payload,
-            source__display_label=payload,
-        ),
-        None,
-    )
+    row = _hostile_row(input_fixture, _AUTOLINK_PROBE_PAYLOAD)
     markdown = er.render_markdown([row])
     html_output = er.render_html([row])
     assert r"https\:\/\/evil\.example\/path" in markdown
@@ -1540,14 +1527,17 @@ def test_gfm_bare_urls_emails_and_schemes_cannot_autolink(
     assert "<a" not in html_output.lower()
     assert "href=" not in html_output.lower()
 
-    try:
-        from markdown_it import MarkdownIt
-    except ImportError:
-        return
-    try:
-        tokens = MarkdownIt("commonmark", {"linkify": True}).enable("linkify").parse(markdown)
-    except ModuleNotFoundError:  # markdown-it can be installed without linkify-it-py.
-        return
+
+def test_escaped_markdown_yields_no_linkify_tokens_on_round_trip(
+    input_fixture: dict[str, Any]
+) -> None:
+    _runtime_required()
+    # markdown-it-py < 3 linkifies these escaped forms; the floors are declared in
+    # requirements-dev.txt so CI always exercises this round-trip (#801).
+    markdown_it = pytest.importorskip("markdown_it", minversion="3.0.0")
+    pytest.importorskip("linkify_it", minversion="2.0.3")
+    markdown = er.render_markdown([_hostile_row(input_fixture, _AUTOLINK_PROBE_PAYLOAD)])
+    tokens = markdown_it.MarkdownIt("commonmark", {"linkify": True}).enable("linkify").parse(markdown)
     flattened = [child for token in tokens for child in (token.children or [])]
     assert all(token.type != "link_open" for token in [*tokens, *flattened])
 
@@ -1692,6 +1682,116 @@ def test_cli_source_bound_validate_and_render_require_exact_source_map(
         assert wrong.returncode == 1
         assert correct.returncode == 0, correct.stderr
         assert "The estimate was 15.2%" in correct.stdout.replace("\\", "")
+
+
+def test_cli_source_dir_replays_exact_file_bytes(
+    tmp_path: Path,
+    input_fixture: dict[str, Any],
+    sources: dict[str, str],
+) -> None:
+    """#933: a folder of per-source text files replaces the in-memory map."""
+    _runtime_required()
+    text = "Front matter.\r\n" + sources["smith2024"]
+    row = er.build(_raw_row(input_fixture), text)
+    rows_path = tmp_path / "rows.json"
+    _write_json(rows_path, [row])
+    folder = tmp_path / "sources"
+    folder.mkdir()
+    (folder / "smith2024.txt").write_bytes(text.encode("utf-8"))
+    (folder / "unrelated.txt").write_bytes(b"\xff not utf-8, never opened")
+
+    assert _run_cli("validate", rows_path, "--source-dir", folder).returncode == 0
+    for output_format in ("markdown", "html"):
+        result = _run_cli("render", rows_path, "--format", output_format,
+                          "--source-dir", folder)
+        assert result.returncode == 0, result.stderr
+        assert "The estimate was 15.2%" in result.stdout.replace("\\", "")
+
+    # Newline translation would change the hashed text, so replay must fail.
+    (folder / "smith2024.txt").write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
+    assert _run_cli("validate", rows_path, "--source-dir", folder).returncode == 1
+    (folder / "smith2024.txt").unlink()
+    missing = _run_cli("render", rows_path, "--format", "markdown", "--source-dir", folder)
+    assert missing.returncode == 1
+    assert "'smith2024'" in missing.stderr
+
+
+def test_cli_source_dir_file_names_and_input_errors(
+    tmp_path: Path,
+    input_fixture: dict[str, Any],
+    sources: dict[str, str],
+) -> None:
+    _runtime_required()
+    assert er.source_file_name("smith2024") == "smith2024.txt"
+    assert er.source_file_name("doi:10-1000_x") == "doi%3A10-1000_x.txt"
+    assert er.source_file_name("Smith2024") == "^smith2024.txt"
+    assert er.source_file_name("nul") == "nul~.txt"
+    assert er.source_file_name("NUL") == "^n^u^l.txt"
+    assert er.source_file_name("com1") == "com1~.txt"
+    assert er.source_file_name("com10") == "com10.txt"
+    slugs = ["Smith2024", "smith2024", "SMITH2024", "nul", "nul_", "a:b", "a_3Ab", "con", "Con"]
+    names = [er.source_file_name(slug) for slug in slugs]
+    assert len({name.casefold() for name in names}) == len(slugs)
+    for bad in ("../x", "a/b", "", ".hidden"):
+        with pytest.raises(er.EvidenceRowInputError):
+            er.source_file_name(bad)
+
+    row = er.build(_raw_row(input_fixture, source__ref_slug="smith:2024"), sources["smith2024"])
+    rows_path = tmp_path / "rows.json"
+    _write_json(rows_path, [row])
+    folder = tmp_path / "sources"
+    folder.mkdir()
+    (folder / "smith%3A2024.txt").write_bytes(sources["smith2024"].encode("utf-8"))
+    assert _run_cli("validate", rows_path, "--source-dir", folder).returncode == 0
+
+    # Slugs that differ only in case get separate files (#933 r2).
+    upper = er.build(_raw_row(input_fixture, row_id="EVR-000002", source__ref_slug="Smith2024"),
+                     "Other text. " + sources["smith2024"])
+    lower = er.build(_raw_row(input_fixture, source__ref_slug="smith2024"), sources["smith2024"])
+    pair_rows = tmp_path / "pair.json"
+    _write_json(pair_rows, [lower, upper])
+    pair = tmp_path / "pair"
+    pair.mkdir()
+    for slug, text in (("smith2024", sources["smith2024"]),
+                       ("Smith2024", "Other text. " + sources["smith2024"])):
+        (pair / er.source_file_name(slug)).write_bytes(text.encode("utf-8"))
+    pair_result = _run_cli("render", pair_rows, "--format", "markdown", "--source-dir", pair)
+    assert pair_result.returncode == 0, pair_result.stderr
+
+    # A malformed row reaches contract validation, not a traceback (#933 r3).
+    malformed = copy.deepcopy(lower)
+    malformed["excerpt"]["state"] = []
+    bad_slug = copy.deepcopy(lower)
+    bad_slug["source"]["ref_slug"] = ["smith2024"]
+    malformed_rows = tmp_path / "malformed.json"
+    for rows_case in ([malformed], [bad_slug]):
+        _write_json(malformed_rows, rows_case)
+        for command in (("validate",), ("render", "--format", "markdown")):
+            result = _run_cli(command[0], malformed_rows, *command[1:], "--source-dir", pair)
+            assert result.returncode == 1, result.stderr
+            assert "Traceback" not in result.stderr
+
+    (folder / "smith%3A2024.txt").write_bytes(b"\xff\xfe")
+    assert _run_cli("validate", rows_path, "--source-dir", folder).returncode == 2
+    (folder / "smith%3A2024.txt").unlink()
+    elsewhere = tmp_path / "elsewhere.txt"
+    elsewhere.write_bytes(sources["smith2024"].encode("utf-8"))
+    (folder / "smith%3A2024.txt").symlink_to(elsewhere)
+    assert _run_cli("validate", rows_path, "--source-dir", folder).returncode == 2
+
+    assert _run_cli("validate", rows_path, "--source-dir", elsewhere).returncode == 2
+    long_row = er.build(_raw_row(input_fixture, source__ref_slug="s" + "x" * 279),
+                        sources["smith2024"])
+    long_rows = tmp_path / "long.json"
+    _write_json(long_rows, [long_row])
+    too_long = _run_cli("validate", long_rows, "--source-dir", folder)
+    assert too_long.returncode == 2, too_long.stderr
+    assert "Traceback" not in too_long.stderr
+    assert _run_cli("validate", rows_path, "--source-dir", tmp_path / "absent").returncode == 2
+    source_map = tmp_path / "map.json"
+    _write_json(source_map, {"smith:2024": sources["smith2024"]})
+    both = _run_cli("validate", rows_path, "--source-map", source_map, "--source-dir", folder)
+    assert both.returncode == 2
 
 
 def test_cli_fully_rebound_forged_row_only_renders_with_matching_attacker_source(
@@ -2460,6 +2560,39 @@ def test_advisory_positive_timestamp_is_explicit_stable_and_never_uses_clock(
     )
     assert first == second
     assert first["excerpt"]["captured_at"] == ADVISORY_CAPTURED_AT
+
+
+def test_cli_refuses_advisory_rows_and_names_their_entry_point(tmp_path: Path) -> None:
+    """#947: V1.1 rows get one clear refusal, not a ref_slug error."""
+    _runtime_required()
+    row = er.build_advisory(
+        _raw_advisory_row(),
+        "Participation is voluntary.",
+        captured_at=ADVISORY_CAPTURED_AT,
+    )
+    documents = {
+        "rows": [row],
+        "object": row,
+        "report": {"phases": {"E_claims": {"checked": 1, "verified": 1, "evidence_rows": [row]}}},
+    }
+    source_map = tmp_path / "sources.json"
+    _write_json(source_map, {"fixture.us-consent": "Participation is voluntary."})
+    for shape, document in documents.items():
+        rows_path = tmp_path / f"{shape}.json"
+        _write_json(rows_path, document)
+        where = "phases.E_claims.evidence_rows" if shape == "report" else "rows"
+        for command in (
+            ("validate",),
+            ("validate", "--source-map", source_map),
+            ("render", "--format", "markdown"),
+        ):
+            result = _run_cli(command[0], rows_path, *command[1:])
+            assert result.returncode == 2, (shape, command, result.stderr)
+            assert result.stderr == (
+                f"ERROR: {where}[0]: is an evidence-row/1.1 advisory row, which this CLI "
+                "does not handle; use scripts/build_content_coverage_advisory.py "
+                "(shared/references/authority_content_coverage_advisory_protocol.md)\n"
+            )
 
 
 @pytest.mark.parametrize("captured_at", [None, "2026-08-09T24:00:00Z"])

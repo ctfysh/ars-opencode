@@ -1,7 +1,7 @@
 # Upstream Sync Protocol
 
 **Source:** `Imbad0202/academic-research-skills`
-**Current base:** v3.19.0
+Current base: v3.24.6
 
 ## Overview
 
@@ -46,7 +46,10 @@ This:
 
 1. Fetches the base and new upstream tags into `refs/tags/sync-*` (never
    touches the repo's local tag namespace).
-2. Diffs `base..new`, drops deletions and brand-new local-only files.
+2. Diffs `base..new`, drops deletions. Auto-accept paths are taken verbatim
+   even when the port does not carry them yet (new upstream scripts,
+   contracts, fixtures); brand-new upstream-only files outside the
+   auto-accept set stay out unless they match a manual marker.
 3. Classifies every changed path:
    - **auto-accept** (taken verbatim): `scripts/`, `shared/`,
      `*/agents/`, `*/references/`, `tests/fixtures/`, `docs/design/`,

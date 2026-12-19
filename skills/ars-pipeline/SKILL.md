@@ -1,7 +1,7 @@
 ---
 name: ars-pipeline
 description: Academic Pipeline — 10-stage orchestrated research-to-publication workflow
-version: 3.12.1 (upstream)
+version: 3.24.6 (upstream)
 status: active
 data_access_level: verified_only
 task_type: open-ended

@@ -82,6 +82,27 @@ _EXPECTED_MECHANISMS = frozenset({
     "re_review_routing_degraded_no_cards",
     "re_review_legacy_no_contract",
     "re_review_apply_chain_witness_not_run",
+    # #769: write-scope guard launcher degradations (hooks/run_guard.sh).
+    # No degraded path ever blocks: launcher failure paths resolve to
+    # pass-through, and the no-timeout fallback still forwards the guard's
+    # real decision. Optional hardening outside the terminal-policy layer.
+    "write_scope_guard_no_python",
+    "write_scope_guard_no_git_bash",
+    "write_scope_guard_no_timeout_binary",
+    "write_scope_guard_subprocess_misbehaves",
+    "write_scope_guard_payload_capacity_edge",
+    # #849: acronym check coverage (scripts/check_acronyms.py). Advisory;
+    # a degraded report is never a clean result and never blocks.
+    "acronym_check_not_checked",
+    "acronym_check_partial_coverage",
+    # #1001: suggested-reference check (scripts/verify_panel_recommendations.py).
+    # Advisory; a degraded report is never a clean result and never blocks.
+    "panel_reference_check_not_checked",
+    "panel_reference_check_partial",
+    # #1002: reviewer claim check (scripts/audit_panel_claims.py).
+    # Advisory; a degraded report is never a clean result and never blocks.
+    "panel_claim_check_not_run",
+    "panel_claim_check_partial",
 })
 
 

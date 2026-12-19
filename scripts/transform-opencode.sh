@@ -61,23 +61,23 @@ echo ""
 
 # 1. Tool name: WebSearch → websearch
 apply '\bWebSearch\b' 'websearch' \
-  'deep-research academic-paper academic-paper-reviewer academic-pipeline' \
+  'deep-research academic-paper academic-paper-reviewer academic-pipeline sr-screener' \
   'WebSearch → websearch'
 
 # 2. Tool name: WebFetch → webfetch (same approach)
 apply '\bWebFetch\b' 'webfetch' \
-  'deep-research academic-paper academic-paper-reviewer academic-pipeline' \
+  'deep-research academic-paper academic-paper-reviewer academic-pipeline sr-screener' \
   'WebFetch → webfetch'
 
 # 3. Remove "model:" frontmatter from agent files
 if $CHECK; then
   echo "[CHECK] model: frontmatter removal..."
-  grep -rn '^model: ' --include='*.md' deep-research academic-paper academic-paper-reviewer academic-pipeline 2>/dev/null || echo "  CLEAN"
+  grep -rn '^model: ' --include='*.md' deep-research academic-paper academic-paper-reviewer academic-pipeline sr-screener 2>/dev/null || echo "  CLEAN"
 else
   echo "[ APPLY ] Removing model: frontmatter..."
   python3 -c "
 import os
-for root_dir in ['deep-research', 'academic-paper', 'academic-paper-reviewer', 'academic-pipeline']:
+for root_dir in ['deep-research', 'academic-paper', 'academic-paper-reviewer', 'academic-pipeline', 'sr-screener']:
     for dirpath, _, filenames in os.walk(root_dir):
         for fn in filenames:
             if not fn.endswith('.md'):
@@ -95,8 +95,14 @@ for root_dir in ['deep-research', 'academic-paper', 'academic-paper-reviewer', '
 fi
 
 # 4. Remove "the Agent tool" references
-apply 'the Agent tool(\s+with)?' 'the task() function\2' \
-  'deep-research academic-paper academic-paper-reviewer academic-pipeline shared' \
+# Two literal passes, longest first. Do NOT use capture-group backreferences
+# here: the replacement is interpolated into a non-raw Python string, so
+# \1/\2 would become octal control chars (chr(1)/chr(2)) instead of group refs.
+apply 'the Agent tool with' 'the task() function with' \
+  'deep-research academic-paper academic-paper-reviewer academic-pipeline sr-screener shared' \
+  'Agent tool with -> task() function with'
+apply 'the Agent tool' 'the task() function' \
+  'deep-research academic-paper academic-paper-reviewer academic-pipeline sr-screener shared' \
   'Agent tool → task()'
 
 echo ""

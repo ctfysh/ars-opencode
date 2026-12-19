@@ -113,9 +113,16 @@ SLOT_RE = re.compile(r"\{\{([A-Z_]+)\}\}")
 DOUBLE_BRACE_RE = re.compile(r"\{\{|\}\}")
 
 # Re-pin only after reviewing an intentional canonical protocol edit and its
-# corresponding inline mirrors. This is the second v3.17-style content lock;
-# exact canonical→mirror equality is the first.
-CANONICAL_CONTENT_SHA256 = "c83eca712c8bea5eb43ba11bcec04e5f4d47647528dc3f6610c194b6c0cac652"
+# corresponding inline mirrors. The current pin includes the explicit
+# confidence-as-uncertainty-only boundary in the DA Phase 2 fragment. This is
+# the second v3.17-style content lock; exact canonical→mirror equality is the
+# first. Re-pinned for #1098: the DA Phase 2 fragment states that a premise
+# the argument depends on and the paper does not support must be a CRITICAL
+# or MAJOR issue row; prose alone does not satisfy the rule. Re-pinned for
+# #1195: each Phase 2 fragment tells its seat to copy its own Phase 1 criteria
+# disclosure into the start of Review Body and keep it, and the Phase 2E anchor
+# line names the six types.
+CANONICAL_CONTENT_SHA256 = "0692f68709c772b0c2b9401266a790df7138f7fcfb4bc0f5f3476b7fdd4643a4"
 
 
 def _parse_fragments(text: str, errors: list[str]) -> dict[str, str]:

@@ -1,5 +1,5 @@
 ---
-description: "Generate AI disclosure statements for specific venues (NeurIPS, Nature, ICLR, etc.)."
+description: "AI disclosure for venues: applicability/status bundle (ICLR, NeurIPS, Nature, medical journals, …) or policy-anchor render."
 ---
 # ars-disclosure
 

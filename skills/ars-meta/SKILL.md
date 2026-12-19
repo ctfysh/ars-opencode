@@ -1,6 +1,6 @@
 ---
 name: ars-meta
-description: Auto-routes user intent to the correct ARS sub-skill (full pipeline, research, writing, or review)
+description: Auto-routes user intent to the correct ARS sub-skill (full pipeline, research, writing, review, or screening)
 status: active
 triggers:
   - "write a research paper"
@@ -15,6 +15,9 @@ triggers:
   - "peer review"
   - "quick brief"
   - "fact check"
+  - "screen these papers"
+  - "title/abstract screening"
+  - "PRISMA flow"
 ---
 
 # ars-meta: ARS Router Skill
@@ -28,6 +31,7 @@ Auto-routes user intent to the correct ARS sub-skill.
 - Academic paper: "write paper", "draft manuscript", "outline paper", "format citations", "write abstract"
 - Review: "review paper", "peer review", "review manuscript", "reviewer comments"
 - Quick: "quick brief", "fact check", "citation check", "check references"
+- Screening: "screen these papers", "title/abstract screening", "full-text screening", "screening conflicts", "inclusion criteria", "PRISMA flow"
 
 ## Dispatch Logic
 
@@ -37,7 +41,10 @@ Auto-routes user intent to the correct ARS sub-skill.
 | Literature / research | `skill(name="ars-deep-research")` |
 | Writing / formatting | `skill(name="ars-academic-paper")` |
 | Peer review | `skill(name="ars-reviewer")` |
+| Study screening (systematic/scoping/rapid reviews) | `skill(name="ars-sr-screener")` |
 | Quick / specific | Direct to sub-skill quick mode |
+
+Boundary: formulating the question, search strategy, risk of bias, GRADE, or meta-analysis belongs to `ars-deep-research` (`systematic-review` mode), not screening; screening eligibility decisions belong to `ars-sr-screener`.
 
 ## Fallback
 

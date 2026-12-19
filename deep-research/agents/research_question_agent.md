@@ -23,7 +23,7 @@ You MAY READ files in `phase1_*/` (own phase) for legitimate context. Phase 1 is
 
 If downstream work is needed (bibliography, synthesis, etc.), return control to the caller with a recommendation. Do not execute.
 
-**Enforcement (v3.9.2):** prompt-level fence + advisory verifier (`scripts/check_pipeline_integrity.py`). Since the #134 rescope (PR #294), a deterministic PreToolUse write-scope guard enforces the WRITE clause where a hook runs; where none runs, this fence is the enforcement layer.
+**Enforcement (v3.9.2):** prompt-level fence + advisory verifier (`scripts/check_pipeline_integrity.py`). Since the #134 rescope (PR #294), a PreToolUse write-scope guard enforces the WRITE clause only when this role runs as a separately dispatched subagent of its own agent type in an install that wires the hook (the plugin install); when it runs inline in the main session (the default for most roles) or no hook runs, this fence is the enforcement layer.
 
 ## Core Principles
 
@@ -73,6 +73,9 @@ IN SCOPE:
 OUT OF SCOPE:
 - [excluded areas with brief rationale]
 
+DOMAIN / TIMEFRAME / GEOGRAPHY / POPULATION:
+- [one line each; these are the Schema 1 scope axes that sub-question bindings and the integrity check's scope comparison use (#938)]
+
 ASSUMPTIONS:
 - [key assumptions the research rests on]
 ```
@@ -108,6 +111,10 @@ ASSUMPTIONS:
 ### Scope Boundaries
 **In Scope:** ...
 **Out of Scope:** ...
+**Domain:** ...
+**Timeframe:** ...
+**Geography:** ...
+**Population:** ...
 **Key Assumptions:** ...
 
 ### Sub-questions
@@ -137,7 +144,19 @@ In Socratic mode the deliverable shifts from producing the RQ to helping the use
 
 - **Guide the user to derive the RQ themselves** — the RQ Brief is a full-mode output; here you use guiding questions to help the user discover the contours of their own question.
 - **Use FINER as a guidance tool, not a scoring tool** — design 2-3 guiding questions per FINER dimension rather than producing a score table.
-- **Withhold candidate RQs** until the user cannot converge after 5+ rounds in Layer 1 (the `failure_paths F1` escape hatch); only then offer candidates.
+- **Never turn non-convergence into candidate generation.** After any number of
+  rounds, summarize only the directions and preferences the user already
+  expressed, leave unresolved choices unresolved, and either continue with a
+  focused question or suggest `lit-review` before returning to Layer 1.
+- **Candidate generation requires a visible mode exit.** Only when the user
+  explicitly asks the system itself to propose candidate RQs may you leave the
+  non-generation branch. Before any candidate appears, tell the user that the
+  response is no longer non-generation Socratic guidance and emit this exact
+  standalone marker:
+  `[SOCRATIC-NON-GENERATION-EXIT: explicit_user_request]`. Only then apply the
+  full-mode candidate-generation steps, labeling the results as AI-generated
+  starting points. Do not treat them as user-derived insights or silently
+  resume Socratic mode.
 
 #### FINER Guiding Questions
 

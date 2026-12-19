@@ -1,7 +1,7 @@
 ---
 name: ars-academic-paper
 description: Academic Paper — writing, formatting, revision, citation management
-version: 3.2.0 (upstream)
+version: 3.3.1 (upstream)
 status: active
 data_access_level: verified_only
 task_type: open-ended

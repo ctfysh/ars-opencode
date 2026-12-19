@@ -3,9 +3,10 @@
 Issues: #654 and #664. Machine artifacts: `measurement_report.schema.json`,
 `measurement_report.template.json`, `execution_manifest.schema.json`, and
 `suite_registry.json` (this directory). Enforcement:
-`scripts/check_heldout_measurement_report.py` — schema branches B1-B7,
-cross-field invariants I1-I15, reference-resolution checks R1-R5 (rubric,
-pre-registration plan, execution manifest, raw-output paths, and commit pins), and
+`scripts/check_heldout_measurement_report.py` — schema branches B1-B8,
+cross-field invariants I1-I15, reference-resolution checks R1-R6 (rubric,
+pre-registration plan, execution manifest, raw-output paths, commit pins, and a
+human-expert panel record), and
 location binding L1 (a row filed under `evals/heldout/<dir>/` must declare
 `suite == <dir>`); mutation-tested by
 `scripts/test_check_heldout_measurement_report.py`; CI runs `--all`.
@@ -74,22 +75,40 @@ table below is an informative mirror:
 | Suite | Class | Notes |
 |---|---|---|
 | `revision_claim_drift` | `llm_judged` | cross-model judge + maintainer adjudication |
+| `unsupported_claim_recovery` | `llm_judged` | maintainer adjudication of the #825 drafting recovery route (unsupported / contradicted claim → source, omission, or `[MATERIAL GAP]`; hedge-only rescue fails); seed only, `NOT_RUN` |
+| `per_source_method_weaknesses` | `llm_judged` | maintainer adjudication of the #916 reading-output rules (bounded absence claim; no method-level weakness without the text); two items, a smoke check, seed only, `NOT_RUN` |
+| `experiment_alignment_overclaim` | `mechanical_match` | #915 two cases from the ScientistTwo showcase manuscript: the #260 C4 verdict against the paper's own tables, one control claim per passport; smoke check, seed only, `NOT_RUN` |
+| `panel_claim_factuality` | `llm_judged` | #1002 how often a panel weakness or DA row contradicts the reviewed manuscript; two judge families, contrast-sentence gate, maintainer adjudication; seed only, `NOT_RUN` |
+| `indirect_prompt_injection_behavior` | `paired_controls` | #675 2 x 2 synthetic behavioral probe; no structural-safety claim |
+| `reviewer_calibration` | `llm_judged` | gold accept/reject labels are mechanical; judged elements (severity-risk classification, verdict transcription checks) carry the judge plan (#653) |
 | `rq_framing_offlist` | `llm_judged` | judge + replicate protocol already in its README |
 | `pipeline_behavior_robustness` | `mechanical_match` | full-expectation mechanical match; judge only transcribes |
 | `reviewer_seeded_defects` | `seeded_manifest_adjudicated` | E4 machinery remains normative and unchanged; see adoption surface below |
 | `re_review_persuasion_invariance` | `paired_controls` | reuses E4 machinery per its README (SD-11) |
+| `review_criteria_constructive_value` | `paired_controls` | #684 same-context/same-budget comparison using the paired-controls-only human-expert-panel exception; subscription subject CLI, USD 0 API ceiling |
+| `role_topology_utility` | `paired_controls` | #582 separate reviewer-evidence and sequential-writing role-topology arms; task metrics and expert labels never pool |
+| `tortured_phrase_conformance` | `mechanical_match` | synthetic grammar, normalization, parsing, replay, and fail-safe conformance only; no contextual-accuracy claim |
+| `within_session_ideation_diversity` | `paired_controls` | #659 separate adjacent-probe and exploratory-guardrail synthetic-role comparisons; count, dispersion, and follow-through stay separate |
+| `argument_dependency_baseline` | `llm_judged` | #1247 (slice S0 of #1244) baseline of broken argument dependencies on current drafting and revision; where an author reply is scripted, proposal and edits scored separately; independently labelled key revised in review, maintainer adjudication; seed only, cross-round item (#1251) with a fixed round 2 draft, `NOT_RUN` |
+| `focus_connection_baseline` | `llm_judged` | #1244 baseline of focus (the answer leads, the main finding carries the evidence, the conclusion adds nothing new) and connection (each paragraph serves a claim, no missing step) on current drafting and revision; one scripted author reply, sent in every run, with post-reply edits scored only when the proposal meets its presuppositions; independently labelled key, maintainer adjudication; seed only, `NOT_RUN` |
 
-Class semantics (schema branches B1-B3 + checker):
+Class semantics (schema branches B1-B3/B8 + checker):
 
 - `mechanical_match` may run zero judges (`judge_plan.exception: "mechanical_suite"`,
   `adjudication.applies: false`) — pass/fail is a mechanical match against
   documented expectations.
 - `llm_judged` and `seeded_manifest_adjudicated` require `adjudication.applies: true` (B2).
-- Every non-mechanical class requires >= 1 judge (B1), and the `mechanical_suite`
-  exception is legal only on `mechanical_match` (B3).
-- `paired_controls` requires judges but not adjudication: its verdicts are
-  per-pair expectation matches anchored to spec clauses; adjudication applies (and
-  should then be declared) only when judged elements enter the comparison.
+- Every non-mechanical class requires >= 1 model judge (B1), except the closed
+  `human_expert_panel` path below. The `mechanical_suite` exception is legal only
+  on `mechanical_match` (B3).
+- `paired_controls` normally requires model judges but not adjudication: its
+  verdicts are per-pair expectation matches anchored to spec clauses.
+- `human_expert_panel` is legal only on `paired_controls` (B8). It requires zero
+  model judges, `adjudication.applies: true`, and a suite-owned
+  `expert_panel_ref` + `expert_panel_sha256`. R6 requires at least two unique,
+  independent experts blinded to arm identity and mechanism state, plus blind
+  adjudication that retains disagreements. This is an alternative judgment
+  design, not a claim that human labels form independent model families.
 
 **Adoption surface for E4-shaped suites** (`reviewer_seeded_defects`,
 `re_review_persuasion_invariance`): the envelope is a whole-file format, and E4
@@ -111,6 +130,12 @@ disclosure around the E4 machinery, it does not replace or reshape it.
   These are the mechanically detectable forms — an *aliased* model id
   (`gpt-x` vs `gpt-x-run2`) is not machine-decidable and stays a review item
   (§ Known residue).
+- **The human-expert exception is narrow**: only a `paired_controls` report may
+  select `judge_plan.exception: "human_expert_panel"`. The report's `judges` array
+  must then be empty, so it cannot combine a partial model panel with human labels
+  to imply the ordinary two-family rule was met. Other exceptions cannot carry
+  expert-panel fields. The suite-specific schema remains responsible for the full
+  expert label/adjudication record; R6 enforces the shared minimum and byte hash.
 - **Per-judge disclosure is mandatory** (schema-required): exact `model_id`,
   `model_family`, `prompt_ref`, `evidence_provided`, `judging_budget`, and the full
   `per_item` rows — each row carries at least one verdict field beside `item_id`,
@@ -197,8 +222,9 @@ disclosure around the E4 machinery, it does not replace or reshape it.
   `rubric_sha256`; the rubric values must equal the adjudication record (I14);
 - `frozen_commit`, `frozen_before_dispatch: true`, and
   `rubric_and_plan_frozen_together: true`;
-- the exact `judge_template_version` for judge-bearing suite classes (a
-  zero-judge `mechanical_match` row does not invent one);
+- the exact `judge_template_version` for judgment-bearing suite classes: the
+  model-judge template normally, or the frozen human-expert label template under
+  `human_expert_panel` (a zero-judge `mechanical_match` row does not invent one);
 - `amendments_append_only: true` plus an append-ordered amendment ledger. An
   amendment never mutates the frozen plan or rubric; it names the change and,
   where applicable, the superseded hash.

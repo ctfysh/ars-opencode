@@ -1,7 +1,7 @@
 ---
 name: ars-deep-research
 description: Deep Research — literature search, systematic review, fact-checking, and Socratic dialogue
-version: 2.10.0 (upstream)
+version: 2.12.1 (upstream)
 status: active
 data_access_level: verified_only
 task_type: open-ended

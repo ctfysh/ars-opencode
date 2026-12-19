@@ -1,7 +1,7 @@
 ---
 name: ars-reviewer
-description: Academic Paper Reviewer — multi-perspective peer review with 0-100 rubrics
-version: 1.10.0 (upstream)
+description: Academic Paper Reviewer — multi-perspective peer review with criterion-bound, evidence-anchored narrative judgements
+version: 1.11.1 (upstream)
 status: active
 data_access_level: verified_only
 task_type: open-ended
@@ -100,11 +100,6 @@ task(
 - `academic-paper-reviewer/references/` — Journal lists, review rubrics
 - `shared/handoff_schemas.md` — Cross-skill data contracts
 
-## Scoring
+## Decision Semantics
 
-| Score | Decision |
-|---|---|
-| ≥80 | Accept |
-| 65-79 | Minor Revision |
-| 50-64 | Major Revision |
-| <50 | Reject |
+Decisions (Accept / Minor Revision / Major Revision / Reject) are criterion-bound, evidence-anchored narrative judgements per `academic-paper-reviewer/references/editorial_decision_standards.md` — not mappings from a 0–100 total score. Current live reviews remain `NOT_CALIBRATED`; full calibration produces a bounded candidate profile, while live-profile application is not yet wired.

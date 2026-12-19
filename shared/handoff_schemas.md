@@ -8,6 +8,18 @@ Consuming agents should validate input and request re-generation if schema viola
 
 > **Convention**: All schemas use Markdown-based structured output. Agents MUST validate required fields before accepting a handoff. Missing required fields trigger a `HANDOFF_INCOMPLETE` failure path.
 
+> **#673 activity exclusion:** adjudication activity is not handoff cargo.
+> the #673 activity projection of the terminal state root `run_id`,
+> `pending_adjudication_activity_bindings[]`, sealed
+> `adjudication_activity_sources`, selected-store information, store records,
+> renderer output, and activity diagnostics remain only in the state tracker's
+> local advisory side channel. They MUST NOT be added to any numbered schema,
+> Material Passport, stage transfer, gate/verdict/checkpoint input, Process
+> Record, or model/observer/compliance input. See
+> `academic-pipeline/agents/state_tracker_agent.md` §
+> "Adjudication-activity metadata". This exclusion does not remove or alter any
+> existing schema-owned `run_id` field used by another contract.
+
 ---
 
 ## Schema 1: RQ Brief (deep-research -> academic-paper)
@@ -21,16 +33,16 @@ Consuming agents should validate input and request re-generation if schema viola
 |-------|------|-------------|
 | `research_question` | string | The finalized research question (single sentence, interrogative form) |
 | `sub_questions` | list[string] | 2-5 decomposed sub-questions |
-| `finer_scores` | object | `{feasible: 1-10, interesting: 1-10, novel: 1-10, ethical: 1-10, relevant: 1-10}` |
+| `finer_scores` | object | `{feasible: 1-5, interesting: 1-5, novel: 1-5, ethical: 1-5, relevant: 1-5}`, the producer's scale (#938); threshold: average >= 3.0, no criterion below 2 |
 | `scope` | object | `{in_scope: list[string], out_of_scope: list[string], domain: string, timeframe: string, geography: string, population: string}` |
-| `methodology_type` | enum | `"qualitative"` / `"quantitative"` / `"mixed"` |
-| `theoretical_framework` | string | Name of the selected or emergent theoretical framework |
-| `keywords` | list[string] | 5-10 search terms for literature search |
 
 ### Optional Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
+| `methodology_type` | enum | `"qualitative"` / `"quantitative"` / `"mixed"`. Optional since #938: the RQ Brief producer does not emit it; `research_architect_agent`'s Methodology Blueprint carries the method decision |
+| `theoretical_framework` | string | Name of the selected or emergent theoretical framework. Optional since #938: the RQ Brief producer does not emit it |
+| `keywords` | list[string] | 5-10 search terms for literature search. Optional since #938: the RQ Brief producer does not emit it; the search keywords live in Schema 2 `search_strategy.keywords` |
 | `socratic_insights` | list[string] | Key insights from Socratic dialogue (if socratic mode) |
 | `hypothesis` | string | Preliminary hypothesis (if applicable) |
 | `exclusion_criteria` | list[string] | What is explicitly out of scope |
@@ -55,7 +67,7 @@ Consuming agents should validate input and request re-generation if schema viola
 2. inherits: same as parent scope — deviations: none
 3. inherits: same as parent scope — deviations: extends population to faculty (user-approved)
 
-**FINER Scores**: Feasible: 8, Interesting: 9, Novel: 7, Ethical: 9, Relevant: 10
+**FINER Scores**: Feasible: 4, Interesting: 5, Novel: 4, Ethical: 5, Relevant: 5
 
 **Scope**:
 - In scope: AI-assisted formative assessment, STEM undergraduate courses, Taiwan HEIs, 2018-2025
@@ -128,7 +140,7 @@ Consuming agents should validate input and request re-generation if schema viola
 
 **Coverage Assessment**: Strong coverage of English-language literature. Moderate coverage of Chinese-language sources (Airiti). Gap: limited grey literature from Taiwan MOE reports.
 
-**Minimum Sources**: 15
+**Coverage requirement**: Each material claim and planned conceptual/methodological role has fit-for-purpose support, or the bounded gap is disclosed. No universal source-count or peer-reviewed-ratio threshold applies.
 
 ### Sources
 
@@ -211,12 +223,18 @@ AI-assisted assessment's primary advantage lies in the immediacy of feedback, re
 | `title` | string | Paper title |
 | `abstract` | object | `{english: string, chinese: string}` (chinese is required only if bilingual) |
 | `authors` | list[Author] | Author information with CRediT roles |
-| `keywords` | object | `{en: list[string], zh_tw: list[string]}` bilingual keywords (3-6 each) |
+| `keywords` | object | `{en: list[string], zh_tw: list[string]}` bilingual keywords; per-language counts follow the regime table in [`academic-paper/references/abstract_writing_guide.md`](../academic-paper/references/abstract_writing_guide.md) (#862 Phase 1 — this row references the guide's regime table instead of restating a count) |
 | `sections` | list[Section] | Ordered paper sections |
 | `references` | list[Reference] | Full reference list with cross-referencing |
 | `total_word_count` | integer | Total word count (excluding references) |
 | `citation_format` | enum | `"APA7"` / `"Chicago"` / `"MLA"` / `"IEEE"` / `"Vancouver"` |
 | `structure_type` | enum | `"IMRaD"` / `"literature_review"` / `"theoretical"` / `"case_study"` / `"policy_brief"` / `"conference"` |
+
+### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `output_language_pair` | string | *(optional, #862 Phase 1)* Opaque registry token declaring the run's two abstract languages. Initially only `zh-tw-en` — L1 Traditional Chinese, L2 English. Registry and language roles: [`shared/output_language_pair.md`](output_language_pair.md). Abstract length and keyword counts: the regime table in [`academic-paper/references/abstract_writing_guide.md`](../academic-paper/references/abstract_writing_guide.md). **Omission = the legacy state** = the legacy object keys and the heading literals reproduce exactly and the serialized key is omitted, so a pre-#862 handoff keeps the same keys, headings, and serialized shape. A present value outside the registry, or a non-string / `null` value, fails visibly naming that registry — never a silent fallback to the default. The legacy Schema-4 object keys are untouched: `abstract: {english, chinese}`, `keywords: {en, zh_tw}`. |
 
 ### Section Object
 
@@ -265,7 +283,6 @@ AI-assisted assessment's primary advantage lies in the immediacy of feedback, re
 | `overall_issues` | object | `{SERIOUS: integer, MEDIUM: integer, MINOR: integer}` |
 | `citation_integrity_score` | float | 0.0-1.0 score for citation accuracy |
 | `fabrication_risk_score` | float | 0.0-1.0 score (0 = no risk detected) |
-| `score_trajectory` | object / null | Review score delta tracking (v3.3, optional). Present only during re-review. See Score Trajectory Structure below. |
 | `timestamp` | string | ISO 8601 timestamp of verification |
 
 ### Phase Structure
@@ -296,10 +313,39 @@ phases: {
     checked: integer,
     verified: integer,
     distortions: [{claim: string, source: string, verdict: string, detail: string}],
-    evidence_rows: [EvidenceRow]
+    claim_registry_coverage: {
+      status: "completed" | "not_run" | "invalid",
+      registry_schema_version: "claim-registry/1.0" | null,
+      report_path: string | null,
+      report_sha256: sha256 | null,
+      draft_raw_sha256: sha256 | null,
+      registry_raw_sha256: sha256 | null,
+      candidate_unregistered_count: integer | null, // all non-clean candidates, including mixed/partial
+      semantic_extraction_coverage: "not_machine_detectable"
+    },
+    evidence_rows: [EvidenceRow],
+    evidence_source_dir: string | null, // #933: folder of per-source text files; null when no row is source-bound
+    claim_strength_drift_findings: {
+      schema_version: "claim-strength-drift-findings/1.0",
+      artifact_path: string,
+      artifact_sha256: sha256
+    }
   }
 }
 ```
+
+#### Phase E Claim Registry coverage (#737)
+
+Current producers MUST populate `phases.E_claims.claim_registry_coverage`.
+`status: completed` is lawful only when the pointed
+`claim-registry-coverage/1.0` bytes have been replay-validated against the exact
+raw draft and exact serialized `claim-registry/1.0` named by its two hashes;
+the summary count must equal the replayed report. `not_run`, `invalid`, missing
+pointer/hash, stale binding, or replay failure emits
+`E1-COVERAGE-UNRESOLVED` and closes the integrity checkpoint. These states do
+not mean zero candidates. Historical reports may lack the field, but absence is
+legacy/unknown rather than current conformance. Even a completed zero-gap row
+retains `semantic_extraction_coverage: not_machine_detectable`.
 
 #### Phase E Evidence Rows (#656)
 
@@ -331,8 +377,12 @@ check, MUST NOT manufacture an excerpt, and does not retroactively alter the
 historical verdict or gate result. Current producers may never use the flag.
 
 The full array travels inside the existing Integrity Report handoff. Rendering
-requires the explicit in-memory session source map to replay-validate every
-source-bound persisted row; the default and maximum page size are 25,
+requires the explicit source texts to replay-validate every source-bound
+persisted row. The producer writes them as files named by
+`source_file_name(ref_slug)` into the folder the orchestrator names and records it in
+`evidence_source_dir`, which is `null` when no row is source-bound; the
+checkpoint reads them with `scripts/evidence_rows.py --source-dir`, so a
+producer run as a subagent can still be rendered (#933); the default and maximum page size are 25,
 there is no `--all` mode, and a checkpoint request renders only its requested
 page with deterministic page navigation. There is no total row cap. Rendering
 performs no display-time retrieval, ambient filesystem/network/API/model call,
@@ -346,52 +396,79 @@ distinct claims with verdict `VERIFIED` equal `E_claims.verified`, and every row
 for one claim repeats the same claim object and verdict. The E1 Claim Registry
 remains authoritative for exact selected-tuple completeness.
 
-### Score Trajectory Structure (v3.3, optional)
+#### Phase E6 Claim-Strength Drift Findings and Disposition
 
-Present only when the integrity report is for a re-review (Stage 3' or 4'). Tracks rubric score changes across revision rounds.
+`phases.E_claims.claim_strength_drift_findings` is a pointer, not a second copy
+of E6 rows. Its exact local artifact validates against
+`shared/contracts/revision/claim_strength_drift_findings.schema.json`; the
+consumer reopens only the named file, verifies `artifact_sha256`, and then
+validates its exact final-draft and Revision-Evidence Bundle bindings. A current
+producer emits the companion even when E6 is legitimately skipped for lack of
+revision evidence (`status=skipped_no_revision_evidence`, null bundle hash,
+empty findings). Pre-contract reports may lack the pointer only as explicit
+legacy history; absence must not be interpreted as a completed no-drift check.
 
-Dimension names match the 7 universal review dimensions from `academic-paper-reviewer/references/review_criteria_framework.md` plus an overall score. The scoring scale is **0-100**, per `academic-paper-reviewer/references/quality_rubrics.md` — the scale the report template instructs reviewers to score on, and the scale the SKILL.md Early-Stopping Criterion ("delta < 3 points on the 0-100 rubric") and the delta thresholds below assume (#399 reconciliation; an earlier comment here said 1-5, which never matched either producer or consumer):
+When the finding set contains one or more `ADV-E6-*` rows, the Stage 2.5/4.5
+checkpoint also produces a separate
+`claim-strength-drift-disposition/1.0` sidecar using
+`scripts/claim_strength_drift_disposition.py`. The sidecar binds the exact
+finding-set bytes, draft, and revision bundle and records one action plus
+one runtime-recomputed raw session-event digest per row. The transient input
+names one absolute run-local event-artifact path per disposition; those files
+stay outside the repository. Build and replay validation safely reopen the
+exact regular non-symlink files. The sidecar carries event ids, digests, and
+honest unauthenticated provenance, but no path or raw message. It travels with
+the Integrity Report but does not mutate the report or producer-owned finding set.
+`pipeline_action=authorized_to_continue` is legal only when every row is
+`authorize_with_reason`; `restore_required` and `paused` do not authorize the
+current draft to advance. No generic checkpoint confirmation or ordinary
+advisory default substitutes for this sidecar.
+
+The contracts make reported E6 rows, artifact bindings, one-to-one event
+references, and disposition routing replayable. A 64-hex assertion alone is
+insufficient: build and `validate` both recompute SHA-256 from explicitly named
+raw event bytes, and missing, changed, symlinked, duplicate, or extra mappings
+fail closed. This is byte identity, not event authenticity. The runtime cannot
+authenticate the source, interpret what the bytes mean, or prove who produced
+them. E6 detection remains semantic and may be model-mediated; neither schema
+nor validator proves complete detection, semantic correctness, author identity,
+or scientific warrant.
+
+### Deferred Criterion Trajectory Structure (not a current Schema 5 field)
+
+The integrity agent does not judge manuscript quality and MUST NOT mint a
+criterion trajectory. The shape below is retained as a design target for a
+future Stage 3' Schema 6 field or separately validated re-review sidecar. No
+current producer emits it, and current consumers must not treat its absence as
+an empty or successful comparison. Stage 3' continues to use its existing
+item-level traceability contract and the orchestrator's explicit narrative
+regression check.
 
 ```
-score_trajectory: {
+criterion_trajectory: {
   round: integer,          // revision round number (1 or 2)
-  previous_scores: {       // rubric scores from prior review (0-100 scale per quality_rubrics.md)
-    originality: float,
-    methodological_rigor: float,
-    evidence_sufficiency: float,
-    argument_coherence: float,
-    writing_quality: float,
-    literature_integration: float,
-    significance_impact: float,
-    overall: float
+  dimensions: {
+    <dimension>: {
+      previous_judgement: enum,  // EXCEEDS/MEETS/PARTLY_MEETS/DOES_NOT_MEET/NOT_ASSESSED
+      current_judgement: enum,
+      change: enum,              // IMPROVED/UNCHANGED/REGRESSED/NOT_COMPARABLE
+      previous_evidence: list[evidence_anchor],
+      current_evidence: list[evidence_anchor],
+      rationale: string,
+      decision_bearing: boolean
+    }
   },
-  current_scores: {        // rubric scores from this review (0-100 scale per quality_rubrics.md)
-    originality: float,
-    methodological_rigor: float,
-    evidence_sufficiency: float,
-    argument_coherence: float,
-    writing_quality: float,
-    literature_integration: float,
-    significance_impact: float,
-    overall: float
-  },
-  deltas: {                // current - previous for each dimension
-    originality: float,
-    methodological_rigor: float,
-    evidence_sufficiency: float,
-    argument_coherence: float,
-    writing_quality: float,
-    literature_integration: float,
-    significance_impact: float,
-    overall: float
-  },
-  regression_detected: boolean,  // true if any delta < -3
-  regressed_dimensions: list[string],  // names of dimensions where delta < -3
-  early_stop_eligible: boolean   // true if overall delta < 3 AND no P0 issues (existing criterion)
+  unresolved_decision_bearing_regressions: list[string],
+  early_stop_eligible: boolean,
+  early_stop_rationale: string
 }
 ```
 
-**Consumer**: `pipeline_orchestrator_agent` uses `regression_detected` to trigger a warning checkpoint. `editorial_synthesizer_agent` includes trajectory in re-review reports.
+**Compatibility**: readers may preserve an older `score_trajectory` or
+experimental `criterion_trajectory` object as opaque historical metadata, but
+current producers must not emit or interpret it. The orchestrator performs a
+criterion-local narrative regression check and uses `NOT_COMPARABLE` when the
+criteria or evidence base changed; it does not fabricate this machine object.
 
 ### Issue Severity Levels
 
@@ -415,14 +492,16 @@ score_trajectory: {
 | `editorial_decision` | enum | `"Accept"` / `"Minor Revision"` / `"Major Revision"` / `"Reject"` |
 | `reviewer_reports` | list[ReviewerReport] | Individual review reports |
 | `consensus` | enum | `"CONSENSUS-4"` / `"CONSENSUS-3"` / `"SPLIT"` / `"DA-CRITICAL"` |
-| `revision_roadmap` | object | Non-ranking immutable roadmap core; current machine form is `revision-roadmap/1.0` |
-| `confidence_score` | integer | 0-100 editorial confidence |
+| `revision_roadmap` | object | Non-ranking immutable roadmap core; current machine form is `revision-roadmap/1.1`; a `revision-roadmap/1.0` roadmap stays readable and cannot carry `CORROBORATED` or `SINGLE-REVIEWER` (#1100) |
+| `calibration_status` | const | Current Schema 6 producer emits `NOT_CALIBRATED`. `PROFILE_MEASURED` is reserved until a closed, hash-bound empirical-profile contract and replay validator can prove an exact target/topology match; a profile name or prose claim cannot upgrade this field. |
 
 ### Optional Fields
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `judge_record` | object | #539 judge transparency: `{verification_judge, round1_panel_provenance, cross_model_pass: "ran"|"partial"|"not_configured"|"failed", cross_model_items_judged?: int, cross_model_items_total?: int (required when partial), cross_model_id?, failure_reason?, prompt_rubric_surfaces, reviewer_configuration?, evidence_seen, judging_budget_note, precommitment_hash?, routing_status?, apply_chain_witness?}`. `round1_panel_provenance` is copied seat-level from the #540 Review Panel Provenance block ("unknown (provenance block absent)" when absent — a singular revision-driving judge is not well-defined for a mixed-family panel). `reviewer_configuration` (optional, #574/#576 pre-work) records yardstick continuity: `"round1_cards_reused"` or the verbatim `[YARDSTICK-REGENERATED: <original|revised> manuscript — <reason>]` marker per `re_review_mode_protocol.md` § Yardstick Continuity; absent = pre-yardstick-continuity report. Three #576 optional fields (absent = pre-#576 report): `precommitment_hash` (sha256 of the Phase-1 pre-commitment artifact the verdicts were committed against — the judge's fixed reference); `routing_status` (`oneOf`: the three CONSTANTS `"card_mapped"` / `"[ROUTING-DEGRADED: cards unparsable]"` / `"[ROUTING-DEGRADED: no round-1 cards]"` + one PATTERN for the parameterized unmapped-labels form `[ROUTING-DEGRADED: unmapped labels — <payload>]` per the §10 payload grammar — the payload is accountability content, never collapsed to a bare enum; `reviewer_configuration` is untouched and keeps its own two values); `apply_chain_witness` (current #576 1.1: `"pass"` / `"fail"` / `"not_run_no_reports"`; archived 1.0 alone retains `"first_link_not_run"`). Emitted by re-review (Stage 3'); absent = pre-#539 report. External motivation: Ren et al. arXiv:2607.13104 §8.1.2. |
+| `confidence_score` | integer | *(legacy/read-only)* Historical 0-100 editorial-confidence field. Current producers do not emit it; consumers cannot use it for ranking, weighting, calibration, or decision derivation. |
+| `review_panel_provenance` | closed union | REQUIRED for current `reviewer_full` output; every other closed mode omits it. The exact machine contract is [`contracts/reviewer/review_panel_provenance_carrier.schema.json`](contracts/reviewer/review_panel_provenance_carrier.schema.json). Valid form: `{schema_version: "review-panel-provenance-carrier/1.0", status: "valid", review_mode: "reviewer_full", artifact_path, artifact_sha256, normalized_manifest_sha256, execution_topology_sha256, fresh_context_scope: "within_panel_attempt_only", axes}` only after exact raw-byte digest verification and deterministic replay. Invalid form: `{schema_version: "review-panel-provenance-carrier/1.0", status: "invalid", review_mode: "reviewer_full", reason: "absent"|"unreachable"|"digest_mismatch"|"schema_invalid"|"replay_invalid", fresh_context_scope: "within_panel_attempt_only", axes: {all six fields: "unknown"}}`; it carries no path or digest that could look verified. `scripts/review_panel_provenance.py validate-schema6` enforces required presence for `reviewer_full`, omission for the other closed modes, raw artifact digest, artifact replay, and both embedded digests. No other members are admitted. `fresh_context` never claims freshness across attempts. Never reconstruct either form from letter prose, persona labels, or intended routing. |
+| `judge_record` | object | #539/#740 judge transparency: `{verification_judge, round1_panel_provenance, cross_model_pass: "ran"|"partial"|"not_configured"|"failed", cross_model_items_judged?: int, cross_model_items_total?: int (required when partial), cross_model_id?, failure_reason?, prompt_rubric_surfaces, reviewer_configuration?, evidence_seen, judging_budget_note, precommitment_hash?, routing_status?, apply_chain_witness?}`. Current `round1_panel_provenance` copies the closed Schema 6 carrier including its schema/mode/scope fields: a replay-valid reference plus raw `artifact_sha256`, `normalized_manifest_sha256`, `execution_topology_sha256`, and six axes, or an invalid state with reason `absent|unreachable|digest_mismatch|schema_invalid|replay_invalid` and six unknown axes. It never reconstructs seat identity from letter prose. Legacy strings remain read-only input. `cross_model_pass` is one typed execution fact, not a binary independence claim. `reviewer_configuration` (optional, #574/#576 pre-work) records yardstick continuity: `"round1_cards_reused"` or the verbatim `[YARDSTICK-REGENERATED: <original|revised> manuscript — <reason>]` marker per `re_review_mode_protocol.md` § Yardstick Continuity; absent = pre-yardstick-continuity report. Three #576 optional fields (absent = pre-#576 report): `precommitment_hash` (sha256 of the Phase-1 pre-commitment artifact the verdicts were committed against — the judge's fixed reference); `routing_status` (`oneOf`: the three CONSTANTS `"card_mapped"` / `"[ROUTING-DEGRADED: cards unparsable]"` / `"[ROUTING-DEGRADED: no round-1 cards]"` + one PATTERN for the parameterized unmapped-labels form `[ROUTING-DEGRADED: unmapped labels — <payload>]` per the §10 payload grammar — the payload is accountability content, never collapsed to a bare enum; `reviewer_configuration` is untouched and keeps its own two values); `apply_chain_witness` (current #576 1.1: `"pass"` / `"fail"` / `"not_run_no_reports"`; archived 1.0 alone retains `"first_link_not_run"`). Emitted by re-review (Stage 3'); absent = pre-#539 report. External motivation: Ren et al. arXiv:2607.13104 §8.1.2. |
 
 ### ReviewerReport Object
 
@@ -430,12 +509,13 @@ score_trajectory: {
 |-------|------|-------------|
 | `reviewer_id` | string | Reviewer identifier (e.g., `EIC`, `R1`, `R2`, `R3`, `DA`) |
 | `role` | string | Reviewer role description |
-| `dimension_scores` | object | Per-dimension scores (skill-specific) |
+| `criterion_judgements` | list[CriterionJudgement] | Current evidence-anchored judgements. Each applicable criterion appears once with `{criterion_id, criterion_source, judgement_scale, judgement, evidence_anchors, rationale, uncertainty_or_scope_limit, decision_bearing, decision_bearing_reason}`. Narrative reports use `judgement_scale: narrative` with `EXCEEDS` / `MEETS` / `PARTLY_MEETS` / `DOES_NOT_MEET` / `NOT_ASSESSED`. Sprint-contract reports use `judgement_scale: sprint_contract` and copy the contract's `block` / `warn` / `pass` / `not_assessed` value and criterion source exactly. Producers never translate between the two scales. The list is never totaled, weighted, averaged, or mechanically mapped to a decision. |
 | `strengths` | list[string \| Strength] | Paper strengths identified. Current-format cards emit Strength objects `{description: string, evidence_anchor: object}` — the same typed-anchor shape as Weakness, since A2's every-finding rule covers both polarities (#574 A2; a section-level locator suffices for a strength). A bare string = legacy card (consumers treat it as description-only). |
 | `weaknesses` | list[Weakness] | Paper weaknesses identified |
 | `questions` | list[string] | Questions for the authors |
 | `coverage_receipt` | object | *(conditional, #574 A1)* REQUIRED when `strengths` or `weaknesses` is EMPTY: `{covers: "strengths" \| "weaknesses" \| "both", rows: [{dimension: string, checked: string, basis: string}]}` — preserves the reviewer's Coverage Receipt so consumers can distinguish a reviewed-empty list from a thin or truncated review. Absent with empty lists = legacy/invalid current-format card |
-| `reviewer_confidence` | integer | *(optional, #574 A3)* The reviewer's report-level Confidence Score, 1-5 (template § Confidence Score) — the legacy-card fallback target when a weakness lacks per-finding `confidence` (`[CONFIDENCE-SOURCE: report-level]`). Deliberately distinct from the TOP-LEVEL `confidence_score`, which is 0-100 EDITORIAL confidence — the two scales never interchange. |
+| `reviewer_confidence` | integer | *(optional, #574 A3)* The reviewer's report-level Confidence Score, 1-5 (template § Confidence Score) — self-reported uncertainty/scope metadata and the legacy-card fallback source when a weakness lacks per-finding `confidence` (`[CONFIDENCE-SOURCE: report-level]`). It never weights, excludes, or resolves a finding. |
+| `dimension_scores` | object | *(legacy/read-only)* Historical field name and sprint-contract compatibility input. Current narrative-review producers do not emit it. If a current sprint-contract adapter carries categorical `block` / `warn` / `pass` / `not_assessed` values under this legacy name, consumers may transport them but never interpret them as numbers. Historical numeric values cannot feed current synthesis, trajectory, or calibration. |
 
 ### Weakness Object
 
@@ -445,7 +525,7 @@ score_trajectory: {
 | `severity` | enum | `critical` / `major` / `minor` — the CANONICAL single source for finding severity across the reviewer stack (#574 A3). Reviewer cards and templates carry it explicitly per finding (title-case `Critical`/`Major`/`Minor` on prose surfaces maps to this enum; the DA's `OBSERVATION` category is a non-defect channel that never enters `weaknesses[]`). Consumers transport it, never re-derive it; a legacy card without per-finding tags is marked `[SEVERITY-SOURCE: letter-fallback]` by the synthesizer. |
 | `type` | enum | `methodology` / `theory` / `evidence` / `writing` / `structure` / `ethics` |
 | `evidence_anchor` | object | *(optional, #574 A2)* Typed anchor: `{anchor_type: "text" \| "table" \| "figure" \| "equation" \| "dataset" \| "absence", locator: string, quote: string, absence_scope: string, check_performed: string}`. Conditional members: `quote` (≤ 25 words) is REQUIRED when `anchor_type = "text"`; `absence_scope` and `check_performed` are REQUIRED when `anchor_type = "absence"`; all three are omitted for other types. Critical/major weaknesses are expected to carry an adequate, applicable anchor; absent field = legacy card. |
-| `confidence` | integer | *(optional, #574 A3)* Per-finding confidence 1-5 from the reporting reviewer. Absent = legacy card; consumers fall back to the report-level Confidence Score and mark `[CONFIDENCE-SOURCE: report-level]`. |
+| `confidence` | integer | *(optional, #574 A3)* Per-finding self-reported uncertainty/scope confidence 1-5 from the reporting reviewer. Absent = legacy card; consumers may display the report-level fallback with `[CONFIDENCE-SOURCE: report-level]`, but neither value may change consensus counts, severity, decision bearing, or arbitration. |
 | `competence_basis` | string | *(optional, #574 A3)* One-phrase basis for `confidence` (e.g. `"core expertise: psychometrics"`, `"adjacent field: applying general standards"`). |
 
 ---
@@ -458,8 +538,9 @@ score_trajectory: {
 ### Current machine family (#670)
 
 The immutable reviewer-owned core MUST validate against
-[`contracts/revision/revision_roadmap.schema.json`](contracts/revision/revision_roadmap.schema.json)
-with `schema_version: revision-roadmap/1.0`. It binds the exact base draft and
+[`contracts/revision/revision_roadmap.schema.json`](contracts/revision/revision_roadmap.schema.json).
+Producers emit `schema_version: revision-roadmap/1.1`; consumers also accept a
+valid `revision-roadmap/1.0` roadmap and keep it unchanged (#1100). It binds the exact base draft and
 block manifest, carries recomputable counts, and keeps `items[]` in deterministic
 source-traceability order. It contains no author decision and no user view.
 
@@ -602,6 +683,35 @@ equal the carried post draft; matching reported hashes alone are insufficient.
 
 **Purpose**: Accompanies every artifact as it passes between stages, providing provenance and verification tracking.
 
+The #673 activity fields named in the top-level exclusion are deliberately not
+Schema 9 fields. In particular, the #673 projection of the terminal state
+file's root `run_id` plus sealed root `adjudication_activity_sources` are
+activity source/run authority; copying either activity projection into a
+passport would create an unauthorized second authority. Existing independently
+schema-owned `run_id` fields are unaffected.
+
+### Separately named review-target authority (#683/#684)
+
+`ReviewTargetContext`, its rendered Target Criteria Brief, and
+`ReviewCriteriaBindingManifest` are separately named handoff artifacts, not
+Material Passport fields. The binding manifest is the single pointer/receipt
+authority for one `target_review_id`; a passport or state record may name its
+portable reference but must not copy or independently reconstruct its selected
+criteria, hashes, digest, conflict groups, or receipts.
+
+The three receipt consumers are `formative_planning` (`FORMATIVE`),
+`internal_evaluator` (`INTERNAL`), and `external_panel` (exactly `EIC`, `R1`,
+`R2`, `R3`, `DA`). External and internal Phase 1 calls are manuscript-blind;
+applicability is assessed only after the paper-visible boundary. A changed
+target/profile requires a new non-comparable target review id. Skipped or
+mid-entry stages never receive fabricated receipts.
+
+Critical/Major criteria-aware findings use the separately named
+`constructive-review-findings/1.0` sidecar. Its validation is handoff
+conformance, not a manuscript verdict or integrity/checkpoint input. See
+`shared/references/review_criteria_consumer_protocol.md` and the schemas under
+`shared/contracts/review_target/`.
+
 ### Required Fields
 
 | Field | Type | Description |
@@ -622,12 +732,15 @@ equal the carried post draft; matching reported hashes alone are insufficient.
 | `repro_lock` | object \| null | configuration lockfile for artifact reproducibility. See [`artifact_reproducibility_pattern.md`](artifact_reproducibility_pattern.md). `null` = honest opt-out. Required from v3.3.5+ — omitted key fails lint. |
 | `compliance_history` | list[object] | Append-only audit trail of `compliance_report` entries (Schema 12). Added v3.4.0+. See [Schema 12](#schema-12--compliance-report-v340) and [`shared/compliance_report.schema.json`](compliance_report.schema.json). |
 | `reset_boundary` | list[object] | Append-only ledger. Two entry kinds: `boundary` (recorded at FULL checkpoints when `ARS_PASSPORT_RESET=1`) and `resume` (recorded when `resume_from_passport` consumes a boundary). Added v3.6.3+. Entry shape: [`shared/contracts/passport/reset_ledger_entry.schema.json`](contracts/passport/reset_ledger_entry.schema.json). See [`academic-pipeline/references/passport_as_reset_boundary.md`](../academic-pipeline/references/passport_as_reset_boundary.md). |
+| `inquiry_ledger_ref` | object | Optional pointer to the separate opt-in `inquiry-branch-ledger/1.0` user-project artifact. Closed shape: `{ledger_path, ledger_version, content_sha256}` per [`shared/contracts/passport/inquiry_ledger_ref.schema.json`](contracts/passport/inquiry_ledger_ref.schema.json). It carries no branch copy. A missing or digest-mismatched target is `LEDGER-BINDING-BROKEN`; a file without this pointer is ignored with a visible notice. Added #743. |
 | `literature_corpus` | list[object] | Optional append-friendly literature corpus. Each entry conforms to [`shared/contracts/passport/literature_corpus_entry.schema.json`](contracts/passport/literature_corpus_entry.schema.json). Produced by user-written adapters (see [`academic-pipeline/references/adapters/overview.md`](../academic-pipeline/references/adapters/overview.md)); ARS does not produce these entries itself. Added v3.6.4+. |
 | `audit_artifact` | list[object] | Optional append-only ledger of cross-model audit runs for v3.6.7 downstream-agent deliverables. Each entry conforms to [`shared/contracts/passport/audit_artifact_entry.schema.json`](contracts/passport/audit_artifact_entry.schema.json). Produced by the pipeline orchestrator after Layer 2 + Layer 3 verification of wrapper-emitted proposal entries; only `persisted` entries are stored here. Added v3.6.7+. |
 | `slr_lineage` | boolean | Run-level provenance flag set by `pipeline_orchestrator_agent` at the Stage 1 → Stage 2 handoff. `true` iff any stage in this run history was produced by `deep-research` in systematic-review mode. Consumed by `disclosure` mode renderer (`--policy-anchor=prisma-trAIce` track gate per `policy_anchor_disclosure_protocol.md` §3.1). Absence = `false` = cold-start path (renderer requires explicit `mode=` per §4.3 G2 invariant fallback rule). Added v3.7.4+. See [Run-level lineage signal (v3.7.4)](#run-level-lineage-signal-v374) below. |
-| `experiment_intake_declaration` | object | Passport-level intake decision (#260, D7). `status` ∈ `{experiments_declared, no_experiments_declared, legacy_unknown}` + `declared_at` + `declared_by: scholar`. Set by whichever agent owns Stage 1 intake (the intake/orchestrator layer — NOT the three manifest writers). **Fail-closed**: a passport treated-as-post-#260 (the default — only a `repro_lock.ars_version` proven `< the #260 constant` is `legacy_unknown`) with this field ABSENT is a gate FAIL. Even a literature-only run must carry `{status: no_experiments_declared}`. EP-INV-4 enforces declaration↔provenance symmetry. See [Experiment Provenance Intake (#260)](#experiment-provenance-intake-260) below. |
-| `experiment_provenance` | list[object] | Optional scholar-entered ledger of experiments run EXTERNALLY (#260, D1). Each entry conforms to [`shared/contracts/passport/experiment_provenance_entry.schema.json`](contracts/passport/experiment_provenance_entry.schema.json) — `experiment_id` (passport-flat, frozen at intake) + nested `repro_lock` + `planned_vs_executed[]` + `negative_results[]` + `known_limitations[]`. ARS does not run experiments, does not auto-fill provenance, does not judge experiment correctness. Joined from claims via `claim_intent_manifest.planned_experiment_ids[]`. Gated at the integrity verification stage (Stage 2.5/4.5, D6). Added #260. |
+| `experiment_intake_declaration` | object | Passport-level intake decision (#260, D7). `status` ∈ `{experiments_declared, no_experiments_declared, legacy_unknown}` + `declared_at` + `declared_by: scholar` + optional `scholar_answer` (the scholar's words, unchanged; a non-empty string when present, #925). Set at intake by the intake/orchestrator layer for that entry path, NOT by the three manifest writers; in pipeline runs the orchestrator asks the scholar after Stage 1 or at a later entry point (`academic-pipeline/agents/pipeline_orchestrator_agent.md` § Experiment Intake Question (#925)). **Fail-closed**: a passport treated-as-post-#260 (the default — only a passport-level `repro_lock.ars_version` proven `< 3.12.0`, the release that shipped #260, is `legacy_unknown`) with this field ABSENT, or with `status: legacy_unknown`, is a gate FAIL. Even a literature-only run must carry a declaration with `status: no_experiments_declared`, `declared_by: scholar`, and `declared_at`. EP-INV-4 enforces declaration↔provenance symmetry. See [Experiment Provenance Intake (#260)](#experiment-provenance-intake-260) below. |
+| `experiment_provenance` | list[object] | Optional scholar-entered ledger of experiments run EXTERNALLY (#260, D1). Each entry conforms to [`shared/contracts/passport/experiment_provenance_entry.schema.json`](contracts/passport/experiment_provenance_entry.schema.json) — `experiment_id` (passport-flat, frozen at intake) + nested `repro_lock` (or `null` with `repro_lock_reason`, #1049) + `planned_vs_executed[]` + `negative_results[]` + `known_limitations[]`. ARS does not run experiments, does not auto-fill provenance, does not judge experiment correctness. Joined from claims via `claim_intent_manifest.planned_experiment_ids[]`. Gated at the integrity verification stage (Stage 2.5/4.5, D6). Added #260. |
 | `experiment_alignment_results` | list[object] | Optional aggregate of claim→experiment alignment verdicts (#260, D4) — the FOURTH ref_slug-less claim-finding aggregate (alongside `uncited_assertions` / `claim_drifts` / `constraint_violations`). Each entry conforms to [`shared/contracts/passport/experiment_alignment_result.schema.json`](contracts/passport/experiment_alignment_result.schema.json); `alignment_verdict` ∈ `{ALIGNED, OVERSTATED, NOT_SUPPORTED_BY_PROVENANCE, PROVENANCE_INSUFFICIENT}`. **Produced by the integrity verification agent AT the gate** (mirrors #261 C3), NOT by the claim-alignment audit agent. EA-INV-1/2 enforce id-uniqueness + reference resolution. Carried forward by `pipeline_orchestrator_agent`'s aggregate hand-off. Added #260. |
+| `standing_constraints` | list[object] | Optional (#927). Run-wide constraints the user stated in their own turn (a word ceiling, a prohibition, a scope narrowing, or other), in the user's words. Entry shape: [`shared/contracts/passport/standing_constraint_entry.schema.json`](contracts/passport/standing_constraint_entry.schema.json); how entries are confirmed and carried: `academic-pipeline/agents/pipeline_orchestrator_agent.md` § Standing Constraints (#927). |
+| `excluded_sources` | list[object] | Optional (#936). References an integrity gate judged `NOT_FOUND`, kept off every later writer dispatch so a revision cannot cite them again; `literature_corpus[]` is not mutated. Entry shape: [`shared/contracts/passport/excluded_source_entry.schema.json`](contracts/passport/excluded_source_entry.schema.json); how entries are recorded, carried, and restored: `academic-pipeline/agents/pipeline_orchestrator_agent.md` § Integrity-Excluded Sources (#936). |
 
 ### Example
 
@@ -643,6 +756,23 @@ equal the carried post draft; matching reported hashes alone are insufficient.
 - Content Hash: a3f2b7c9...
 - Upstream Dependencies: [research_v1, bibliography_v1, synthesis_v1]
 ```
+
+### Inquiry Branch Ledger Pointer Extension (#743)
+
+When `ARS_INQUIRY_LEDGER=1` and a second branch is recorded, Schema 9 may gain
+one `inquiry_ledger_ref`. The ledger itself stays beside the passport as a
+canonical JSON user-project artifact; the passport carries only its
+workspace-relative path, exact contract version, and SHA-256 over the complete
+canonical ledger bytes. Profile documents named by the ledger's bindings are
+separate exact inputs and must be supplied to replay—this pointer does not
+silently select a current profile.
+
+The runtime in `scripts/inquiry_branch_ledger.py` holds a stable sidecar lock
+and uses a durable recovery journal when publishing ledger and passport bytes.
+Cooperating loads recover a valid pending transaction before checking the
+pointer. Without a valid journal, pointer/file mismatch fails visibly and an
+unpointed candidate is ignored. Neither the pointer nor the ledger changes an
+integrity verdict, authenticates an author, or licenses a quality claim.
 
 ### Reset Boundary Extension (v3.6.3)
 
@@ -704,6 +834,72 @@ Consumer integration ships in v3.6.5: `bibliography_agent` (deep-research, Phase
 
 See [`academic-pipeline/references/adapters/overview.md`](../academic-pipeline/references/adapters/overview.md) for the adapter contract.
 
+### Tortured-Phrase Advisory Extension (#660)
+
+An entry's existing optional `bibliographic_integrity_signals[]` carrier may
+hold `bibliographic-integrity-signal/1.2` tortured-phrase rows. When the local
+check is invoked, there is one current row for `cited_title` and one for
+`cited_abstract`; the surfaces never share a rolled-up status. A missing
+abstract is retained as `not_checked` / `unresolved` with
+`ABSTRACT_MISSING`; a present whitespace-only abstract uses `ABSTRACT_EMPTY`.
+A checked zero-match row reports only no observed match on
+the exact hash-bound surface and is not a clean certificate.
+
+The producer consumes an explicitly named, exact-byte-SHA-256-bound
+user-supplied or synthetic snapshot/manifest pair. It has no native PPS
+importer or fetch path, redistributes no PPS list content, and invokes no
+model, API, judge, or ambient clock. It writes a new passport copy rather than
+changing the source passport, title, abstract, or citation in place. Phase 1
+corpus consumers remain read-only and do not use this heuristic to include,
+exclude, rank, rewrite, or label a source's origin.
+
+Rows remain `HEURISTIC-INDICATOR` with a closed
+`HEURISTIC-ADVISORY` / `UNMEASURED` context. They render only in the single
+`Bibliographic Integrity Advisories` section, never as a reference marker,
+terminal policy, gate, replacement, or rewrite. The separate own-draft
+`tortured-phrase-advisory/1.0` artifact is not a Schema 9 field and carries no
+paper-mill, AI/author-origin, cleanliness, contextual-validity, or accuracy
+claim. Authority: [`shared/bibliographic_integrity_signals.md`](bibliographic_integrity_signals.md).
+
+### Preregistration Artifact Handoff and #672 Advisory
+
+`preregistration-artifact/1.0` accompanies Schema 9 as a separately named,
+byte-preserved JSON sidecar; it is not embedded into or reconstructed from an
+ad hoc Material Passport field. Its provided companion is a second separately
+named artifact. This keeps the raw sidecar bytes available for finalizer replay
+without changing the legacy passport roster.
+
+The research architect supplies only the caller declaration and, for a completed
+provided preregistration, an explicitly named companion handle. Because that
+agent has no shell, it does not compute a digest or build/update the sidecar. A
+shell-capable orchestrator is the sole caller of
+`scripts/build_cross_document_consistency_advisory.py
+build-preregistration-artifact`, including for an explicit unavailable receipt,
+and supplies the caller-held RFC3339 `declared_at`.
+
+Academic-paper intake and every pipeline transition strict-parse, digest-check,
+and replay the exact `preregistration-artifact/1.0` sidecar and provided companion
+before carrying both byte-for-byte. Consumers do not infer a missing status,
+repair a digest, reinterpret provenance, follow a stored path, or replace the
+artifact with `deep-research/templates/preregistration_template.md`. Later
+explicit user supply creates a new sidecar through the same builder.
+
+At Stage 4.5, the #672 source manifest projects the exact sidecar: `provided`
+becomes `present`; `not_provided` becomes `source_missing`; and
+`access_failed`/`retrieval_failed` retain their state. Unavailable entries keep
+the sidecar artifact ID and have null path/bindings with `not_provided`
+provenance. A formerly provided companion that no longer replays is
+`SOURCE_BINDING_INVALID`, not an ordinary not-checked receipt.
+
+The final `cross-document-consistency-advisory/1.0` is a separate checkpoint
+carrier, not a Material Passport field or terminal state. It is
+`LLM-ADVISORY` / `UNMEASURED`, creates no score, gate, authorization, ClaimIntent,
+rewrite, or consent/protocol duplicate, and cannot change integrity status or
+Stage-5 routing. #660 runs first and #672 second at the same one mandatory
+checkpoint against the identical accepted-draft artifact ID/SHA-256; a manuscript
+revision stales both. See
+[`shared/references/cross_document_consistency_advisory_protocol.md`](references/cross_document_consistency_advisory_protocol.md).
+
 ### Audit Artifact Ledger (v3.6.7)
 
 Schema 9 gains an optional append-only `audit_artifact[]` ledger recording cross-model audit runs that gate the three v3.6.7 downstream agents (`synthesis_agent`, `research_architect_agent` survey-designer mode, `report_compiler_agent` abstract-only mode). Each entry conforms to [`shared/contracts/passport/audit_artifact_entry.schema.json`](contracts/passport/audit_artifact_entry.schema.json).
@@ -754,16 +950,19 @@ Schema 9 gains the **intake + alignment** layer for experiments — NOT an execu
 
 **Three additions** (all under the Optional-Fields table above):
 
-1. `experiment_intake_declaration` (passport-level object) — the Stage 1 intake decision, set by the intake/orchestrator layer (the agent that owns Stage 1 for that entry path), never by the three manifest writers:
+1. `experiment_intake_declaration` (passport-level object) — the intake decision, set by the intake/orchestrator layer (the agent that owns intake for that entry path: after Stage 1, or on entry after Stage 1, #925), never by the three manifest writers:
 
    ```yaml
    experiment_intake_declaration:
      status: experiments_declared        # | no_experiments_declared | legacy_unknown
      declared_at: "2026-06-08T10:00:00Z"
      declared_by: scholar                # always scholar — an intake decision, not an agent emission
+     scholar_answer: "Yes, I ran the ablation runs myself."   # optional (#925): the scholar's words, unchanged
    ```
 
-   **Fail-closed legacy boundary (D7).** The default is treat-as-post-#260, NOT treat-as-legacy. A passport is `legacy_unknown` (advisory) ONLY with positive proof it predates #260 — `repro_lock.ars_version` present AND `< the #260 release constant` (frozen in the gate at ship time). Everything else — including a passport with no `repro_lock` or a `repro_lock` with no `ars_version` — is treated as post-#260, so the declaration is REQUIRED and its absence is a gate FAIL. Version-unprovable ≠ legacy. This shuts the back door: a new run cannot dodge the declaration by omitting `repro_lock` to make its version unprovable. Even a pure-literature run (e.g. `deep-research lit-review`) must emit `{status: no_experiments_declared}`.
+   In pipeline runs the orchestrator asks the scholar once, after Stage 1 or when a run enters after Stage 1, and records the answer here (`academic-pipeline/agents/pipeline_orchestrator_agent.md` § Experiment Intake Question (#925)). The status comes from the scholar's answer, never from the manuscript.
+
+   **Fail-closed legacy boundary (D7).** The default is treat-as-post-#260, NOT treat-as-legacy. A passport is `legacy_unknown` (advisory) ONLY with positive proof it predates #260 — passport-level `repro_lock.ars_version` present AND `< 3.12.0`, the release that shipped #260. Everything else — including a passport with no `repro_lock` or a `repro_lock` with no `ars_version` — is treated as post-#260, so the declaration is REQUIRED, and its absence or a `legacy_unknown` status is a gate FAIL. Version-unprovable ≠ legacy. This shuts the back door: a new run cannot dodge the declaration by omitting `repro_lock` to make its version unprovable. Even a pure-literature run (e.g. `deep-research lit-review`) must emit a declaration with `status: no_experiments_declared`, `declared_by: scholar`, and `declared_at`; EP-INV-5 rejects one without them.
 
 2. `experiment_provenance[]` (scholar-entered list) — one [`experiment_provenance_entry.schema.json`](contracts/passport/experiment_provenance_entry.schema.json) per experiment:
 
@@ -782,11 +981,13 @@ Schema 9 gains the **intake + alignment** layer for experiments — NOT an execu
        known_limitations: []              # KEY MUST be present; empty [] routes to the D6 check-4 advisory
    ```
 
+   The `repro_lock` key is always present. When any of its fields has no honest value for the experiment, the entry carries `repro_lock: null` with a `repro_lock_reason` instead of placeholders (see the entry schema, #1049).
+
    The `experiment_id` values are FROZEN once `status == experiments_declared` is set; writers reference that key space via `claim_intent_manifest.planned_experiment_ids[]`. A post-intake rename is a re-intake event (re-run the manifest emitters), caught by EP-INV-2 if it dangles.
 
 3. `experiment_alignment_results[]` (integrity-agent-produced list) — the fourth ref_slug-less claim-finding aggregate. Each [`experiment_alignment_result.schema.json`](contracts/passport/experiment_alignment_result.schema.json) row carries an `alignment_verdict` computed by the integrity verification agent **at the gate** (Stage 2.5/4.5), mirroring #261's Phase C3. A mixed-evidence claim (carrying BOTH `planned_refs` and `planned_experiment_ids`) gets one `claim_audit_results[]` row AND one `experiment_alignment_results[]` row; the gate combines them worst-verdict-wins.
 
-**Invariants** (lint-enforced in `scripts/check_claim_audit_consistency.py`): EP-INV-1 (experiment_id unique/passport) · EP-INV-2 (planned_experiment_ids resolve; rename + forward-reference guard) · EP-INV-3 (experiment ids ⟹ empirical; mixed literature+experiment allowed) · EP-INV-4 (declaration↔provenance symmetry) · EA-INV-1 (finding_id unique) · EA-INV-2 (alignment row references resolve; dangling id = structural FAIL, never a verdict). Shape-only validation of a single entry is also available via `scripts/check_experiment_provenance.py`.
+**Invariants** (lint-enforced in `scripts/check_claim_audit_consistency.py`): EP-INV-1 (experiment_id unique/passport) · EP-INV-2 (planned_experiment_ids resolve; rename + forward-reference guard) · EP-INV-3 (experiment ids ⟹ empirical; mixed literature+experiment allowed) · EP-INV-4 (declaration↔provenance symmetry) · EP-INV-5 (declaration well-formedness when present) · EA-INV-1 (finding_id unique) · EA-INV-2 (alignment row references resolve; dangling id = structural FAIL, never a verdict). Shape-only validation of a single entry is also available via `scripts/check_experiment_provenance.py`.
 
 See [`docs/design/2026-06-08-260-experiment-provenance-intake-spec.md`](../docs/design/2026-06-08-260-experiment-provenance-intake-spec.md) for the full design (7 decisions D1–D7) and [`examples/passport_with_experiment_provenance.yaml`](../examples/passport_with_experiment_provenance.yaml) for a worked passport.
 
@@ -895,7 +1096,7 @@ See `shared/style_calibration_protocol.md` for full consumption rules and confli
 
 ### Schema 11: R&R Traceability Matrix
 
-> #539 optional per-row fields: `cross_model_verdict` (FULLY_ADDRESSED / PARTIALLY_ADDRESSED / NOT_ADDRESSED / MADE_WORSE; present only on `diverges`/`agree` rows) + `cross_model_status` (`agree` / `diverges` / `unavailable` / `not_configured`). Scope: the independent pass evaluates `must_fix` rows only — current `must_fix` rows ALWAYS carry `cross_model_status` (`not_configured` when cross-model is not active); `should_fix`/`consider` rows omit both fields. A `must_fix` row with neither field is a legacy pre-#539 record.
+> #539 optional per-row fields: `cross_model_verdict` (FULLY_ADDRESSED / PARTIALLY_ADDRESSED / NOT_ADDRESSED / MADE_WORSE; present only on `diverges`/`agree` rows) + `cross_model_status` (`agree` / `diverges` / `unavailable` / `not_configured`). Scope: the blind, separately executed pass evaluates `must_fix` rows only — current `must_fix` rows ALWAYS carry `cross_model_status` (`not_configured` when cross-model is not active); `should_fix`/`consider` rows omit both fields. A `must_fix` row with neither field is a legacy pre-#539 record. This describes execution and blinding, not binary independence.
 
 > **Machine-readable sidecar (#576/#670):** current contract version 1.1 emits the machine-readable traceability sidecar defined by [`shared/contracts/re_review/traceability.schema.json`](contracts/re_review/traceability.schema.json). Each row carries `obligation_class`, per-item verdicts, and exact copies of the hash-bound author sidecar's `author_triage`, conditional `author_reason`, `authorized_targets`, and `claim_strength_authorizations`. The current input manifest hard-requires original and revised manuscripts, roadmap, author adjudication, and Revision-Evidence Bundle. `scripts/check_re_review_synthesis.py` fully replays the bundle, binds the matched pre draft to the original manuscript, and requires the ordered manifest patch/report arrays to equal the bundle write projection exactly; a mixed 1.0/1.1 chain fails. Under the contract, `verified` and `status` derive mechanically from `final_verdict` (`FULLY_ADDRESSED → YES`, `PARTIALLY_ADDRESSED → PARTIAL`, `NOT_ADDRESSED → NO`, `MADE_WORSE → NO`, `CANNOT_VERIFY → CANNOT_VERIFY`). Archived 1.0 replay lives under `shared/contracts/re_review/legacy/v1_0/` and `scripts/legacy/`.
 
@@ -990,11 +1191,11 @@ Ordering: chronological by `generated_at`. A Stage 2.5 FAIL followed by backfill
 4. **Version tracking**: Each handoff artifact MUST carry a Material Passport (Schema 9) with a version label. Version labels must be monotonically increasing within a pipeline run
 5. **Failure on missing**: If a required field is missing, return `HANDOFF_INCOMPLETE` with a list of missing fields; do NOT proceed with partial data
 6. **Producer validation**: Producing agent must validate output against its schema BEFORE handoff
-7. **Consumer validation**: Consuming agent should validate input on receipt and request re-generation if schema violations are found
+7. **Consumer validation**: Consuming agent should validate input on receipt and request re-generation if schema violations are found. For a current #672 chain this includes exact byte replay of the one `preregistration-artifact/1.0` sidecar and its explicitly named companion when provided. Absence, substitution, a repaired digest, or a changed companion is `HANDOFF_INCOMPLETE`/contract failure, never an inferred unavailable receipt.
 8. **Integrity gating**: Artifacts that have passed through integrity verification (Schema 5) must have their Material Passport updated with `verification_status: "VERIFIED"` and `integrity_pass_date`
 9. **Staleness detection**: If an upstream artifact is modified after a downstream artifact was produced, the downstream artifact's Material Passport should be updated to `verification_status: "STALE"`
-10. **Passport freshness**: A Material Passport's integrity results are considered STALE if `integrity_pass_date` is more than 24 hours old relative to the current timestamp. Stale passports require re-verification before proceeding
-11. **Stage-skip eligibility via passport**: A passport allows skipping Stage 2.5 (pre-review integrity) ONLY when ALL of the following conditions are met: (a) `verification_status` = `"VERIFIED"`, (b) `integrity_pass_date` is within the current session or less than 24 hours old, (c) `version_label` matches the current artifact version (content has not been modified since verification), and (d) the user explicitly confirms the skip. If any condition fails, full Stage 2.5 re-verification is required
+10. **Passport freshness**: A Material Passport's integrity results are considered STALE if `integrity_pass_date` is 24 hours old or older relative to the current timestamp. Stale passports require re-verification before proceeding
+11. **Passport does not grant Stage 2.5 skip**: In every pipeline run, Stage 2.5 (pre-review integrity) runs before the paper reaches Stage 3 (REVIEW), regardless of passport status, and a user request to skip it does not change this. (A revised draft that enters at Stage 4 or later goes through Stage 4.5 instead; see rule 12.) A prior Integrity Report is attached to the Stage 2.5 dispatch as context when ALL of the following conditions are met: (a) `verification_status` = `"VERIFIED"`, (b) `integrity_pass_date` is less than 24 hours old (rule 10; this holds within one session too), and (c) `version_label` matches the current artifact version (content has not been modified since verification). The report informs the rerun; it does not replace it
 12. **Passport does not grant Stage 4.5 skip**: The final integrity check (Stage 4.5) can NEVER be skipped via Material Passport, regardless of passport status. Stage 4.5 always requires full Mode 2 verification
 
 ## `data_access_level` (v3.3.2+)
@@ -1005,7 +1206,7 @@ Every top-level `SKILL.md` declares `metadata.data_access_level` with one of thr
 - `redacted` — operates on sanitized material; no new raw ingestion
 - `verified_only` — runs only after upstream integrity gates
 
-This is a declarative signal (not a runtime permission system). Enforced by `scripts/check_data_access_level.py` in CI. When adding a new skill, pick the value matching the *dirtiest* input the skill may legitimately consume.
+This is a declarative signal (not a runtime permission system). Enforced by `scripts/check_data_access_level.py` in CI, which since #756 also pins each skill's declared value — a new skill must be registered there with the value matching the *dirtiest* input it may legitimately consume.
 
 ## `task_type` (v3.3.2+)
 

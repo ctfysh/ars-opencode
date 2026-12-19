@@ -1,8 +1,8 @@
 ---
 title: "ARS 工作流指南：从 Idea 到终稿论文"
 subtitle: "Academic Research Skills for OpenCode · 全流程实操手册"
-version: "3.19.0"
-date: "2026 年 7 月"
+version: "3.24.6"
+date: "2026 年 12 月"
 format:
   pdf:
     pdf-engine: xelatex
@@ -32,7 +32,7 @@ lang: zh
 ARS（Academic Research Skills）将学术论文写作拆解为可编排的工程流程：**研究 → 写作 → 评审 → 修改 → 定稿**。每个阶段都有独立技能、多种工作模式和强制质量关卡。
 
 ## 设计原则
-- **分治**：5 个独立技能各司其职，减少单次上下文的混乱
+- **分治**：6 个独立技能各司其职，减少单次上下文的混乱
 - **关卡**：Stage 2.5 / 4.5 的完整性检查是强制门禁，不可跳过
 - **人机协同**：每个关键决策点都需用户确认，AI 不代行最终判断
 - **数据隔离**：数据访问级别逐阶段收紧（`RAW → REDACTED → VERIFIED_ONLY`），防止评审环节被未验证信息污染
@@ -50,12 +50,14 @@ User Input (idea / question / manuscript / draft)
 │  "write paper"            → ars-academic-paper       │
 │  "review paper"           → ars-reviewer             │
 │  "full pipeline"          → ars-pipeline             │
+│  "screen these papers"    → ars-sr-screener          │
 └─────────────────────────────────────────────────────┘
     │
     ├── ars-deep-research     RAW          (研究阶段)
     ├── ars-academic-paper    REDACTED     (写作阶段)
     ├── ars-reviewer          VERIFIED_ONLY(评审阶段)
-    └── ars-pipeline          VERIFIED_ONLY(管线编排)
+    ├── ars-pipeline          VERIFIED_ONLY(管线编排)
+    └── ars-sr-screener       RAW          (文献筛选)
 ```
 
 ## 三个入口
@@ -63,11 +65,11 @@ User Input (idea / question / manuscript / draft)
 |------|------|---------|
 | Meta 路由 | `skill(name="ars-meta")` → 自然语言描述需求 | 不确定从哪开始 |
 | 直接加载子技能 | `skill(name="ars-deep-research")` 等 | 明确知道要哪个环节 |
-| 快捷命令 | `/ars-plan`, `/ars-review` 等 26 条命令 | 快速执行特定操作 |
+| 快捷命令 | `/ars-plan`, `/ars-review` 等 27 条命令 | 快速执行特定操作 |
 <!-- ═══════════════════════════════════════════════════════════ -->
-<!-- 2. 五大技能 -->
+<!-- 2. 六大技能 -->
 <!-- ═══════════════════════════════════════════════════════════ -->
-# 五大核心技能
+# 六大核心技能
 
 ## ars-deep-research — 深度研究
 **数据级别**：`RAW` — 可直接访问网络和学术 API
@@ -132,7 +134,7 @@ User Input (idea / question / manuscript / draft)
 ## ars-reviewer — 同行评审
 **数据级别**：`VERIFIED_ONLY` — 只看到经过完整性检查的内容
 
-**定位**：多角度结构化同行评审。模拟主编 + 方法学审稿人 + 领域专家 + 交叉学科审稿人 + 魔鬼代言人，含 0-100 结构化评分。
+**定位**：多角度结构化同行评审。模拟主编 + 方法学审稿人 + 领域专家 + 交叉学科审稿人 + 魔鬼代言人，采用标准锚定、证据支撑的叙述性判断。
 
 ### 6 种工作模式
 
@@ -145,14 +147,9 @@ User Input (idea / question / manuscript / draft)
 | `methodology-focus`| 方法学专项 | 深度的实验设计和方法学评审 | 重点关注方法学 |
 | `calibration` | 校准模式 | FNR/FPR/AUC 评审准确度测量 | 校准评审标准 |
 
-### 评分标准
+### 决定标准
 
-| 分数 | 决定 |
-|:----|:-----|
-| ≥ 80 | Accept（接受） |
-| 65-79 | Minor Revision（小修） |
-| 50-64 | Major Revision（大修） |
-| < 50 | Reject（拒稿） |
+评审决定（Accept / Minor / Major / Reject）以标准锚定的叙述性判断给出，不再由 0-100 总分映射。当前实时评审保持 `NOT_CALIBRATED`（未校准）状态。
 
 ### 对应命令
 ```
@@ -184,7 +181,20 @@ skill(name="ars-meta")
 | Research topic / literature review | `ars-deep-research` |
 | Write paper / draft manuscript | `ars-academic-paper` |
 | Review paper / peer review | `ars-reviewer` |
+| Screen these papers / title-abstract screening / PRISMA flow | `ars-sr-screener` |
 | Ambiguous | `ars-pipeline`（编排者引导） |
+
+## ars-sr-screener — 研究筛选
+**数据级别**：`RAW` — 可直接访问网络和学术 API
+
+**定位**：系统综述/范围综述/快速综述的循证文献筛选。从提案或 PROSPERO 协议确认纳入排除规则，双盲审 AI 审者 + 第三审者裁定执行标题/摘要与全文筛选，产出 PRISMA 2020 计数、RIS 分组、Excel 日志、方法学草稿和交给 `ars-academic-paper` 的 `literature_corpus[]` 交接文件。
+```
+skill(name="ars-sr-screener")
+# 或
+/ars-sr-screener  # 8 种模式：protocol / quick / pilot / ta-screen / ft-screen / adjudicate / audit / report
+```
+
+> **边界**：研究问题形成、检索策略、偏倚风险、GRADE、Meta 分析归 `ars-deep-research`（`systematic-review` 模式）；筛选资格判定归本技能。
 
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- 3. 10 阶段管线 -->
@@ -302,7 +312,7 @@ skill(name="ars-meta")
 
 **用户决策 🧑**：确认修改内容
 
-**质量检查**：分数轨迹追踪（修订不倒退任何维度的评分）
+**质量检查**：标准轨迹追踪（逐标准对比修订前后的类别判断，确保修订不倒退任何标准维度）
 
 ## Stage 3'：RE-REVIEW（重新评审）
 **投入**：修订稿
@@ -375,7 +385,7 @@ skill(name="ars-meta")
 
 - Paper Creation Process Record（MD + PDF）
 - AI Self-Reflection Report（让步率、谄媚风险、健康警报、失败模式审计日志）
-- Score Trajectory Visualization（评分轨迹可视化）
+- Collaboration Quality Evaluation（协作质量评估：1-100 分 + 维度分析）
 - Collaboration Depth Chapter（协作深度报告）
 
 **用户决策 🧑**：确认最终语言 + 协作质量评审
@@ -572,6 +582,7 @@ User Corpus ──→ Adapter ──→ passport.yaml (literature_corpus[])
 
 | 版本 | 日期 | 说明 |
 |:-----|:-----|:------|
+| 3.24.6 | 2026-12 | 同步上游 v3.24.6：新增第五个内容技能 `sr-screener`（8 种筛选模式，命令增至 27 条）、`output_language_pair` 语言契约、committee-correspondence 激活门、human-read 范围必填 + 确定性 resolver、lit-review no-reopen 规则、引用解析器/格式化器/撤稿检查修复 |
 | 3.19.0 | 2026-07 | 同步上游 v3.19.0：修订轮声明漂移防护、PDF 读取完整性预检、`read_scope` 阅读范围声明、启动器看门狗修复。命令增至 26 条 |
 | 3.18.0 | 2026-07 | 同步上游 v3.18.0：自我改进综述集成（范围绑定/新颖性分类/风险分层门控）、缓存穿透 + 陈旧性建议、同意门控跨模型评审轨道 |
 | 3.17.0 | 2026-07 | 同步上游 v3.17.0：管线边界语义收紧、跨模型交接信封（CROSS-MODEL-HANDOFF v1）、可执行面板检查器、退化注册表 |

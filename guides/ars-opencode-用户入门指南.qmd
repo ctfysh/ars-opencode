@@ -1,8 +1,8 @@
 ---
 title: "Academic Research Skills (ARS) 用户入门指南"
 subtitle: "OpenCode 学术研究技能套件 · 中文版"
-version: "3.19.0"
-date: "2026 年 7 月"
+version: "3.24.6"
+date: "2026 年 12 月"
 format:
   pdf:
     pdf-engine: xelatex
@@ -88,7 +88,7 @@ pip install -r requirements-dev.txt
 ln -sf ~/Desktop/OpenSource/ars-opencode/skills/ars-* ~/.config/opencode/skills/
 ~~~
 
-然后确保 OpenCode 主配置（`~/.config/opencode/.opencode/opencode.json`）包含以下内容：技能路径指向 `ars-opencode/skills`，且 `commands` 段列出 26 条 `/ars-*` 命令。配置已由安装脚本自动完成，或手动参照项目 README 添加。
+然后确保 OpenCode 主配置（`~/.config/opencode/.opencode/opencode.json`）包含以下内容：技能路径指向 `ars-opencode/skills`，且 `commands` 段列出 27 条 `/ars-*` 命令。配置已由安装脚本自动完成，或手动参照项目 README 添加。
 
 **第四步：启动新会话**
 
@@ -129,7 +129,7 @@ skill(name="ars-meta")
 
 ## 方式二：直接使用 `/ars-` 命令
 
-ARS 提供了 **26 条**预配置的快捷命令，覆盖最常用的科研场景（见 @tbl-commands）。
+ARS 提供了 **27 条**预配置的快捷命令，覆盖最常用的科研场景（见 @tbl-commands）。
 
 ## 方式三：直接加载子技能
 
@@ -148,9 +148,9 @@ skill(name="ars-pipeline")         # 完整管线编排
 
 # 命令速查
 
-ARS 共提供 **26 条**命令，按功能分为六组：研究、写作、评审、管线、技能直达、实用工具。
+ARS 共提供 **27 条**命令，按功能分为六组：研究、写作、评审、管线、技能直达、实用工具。
 
-: 26 条命令速查 {#tbl-commands}
+: 27 条命令速查 {#tbl-commands}
 
 | 命令 | 组别 | 用途 | 加载的技能 | 使用示例 |
 |:-----|:-----|:-----|:-----------|:---------|
@@ -168,6 +168,7 @@ ARS 共提供 **26 条**命令，按功能分为六组：研究、写作、评�
 | `/ars-calibrate` | 评审 | 用用户提供的金标准数据集校准评审器 | `ars-reviewer` | `/ars-calibrate` → "以下是我标注了金标准评分的10篇论文，请校准评审标准" |
 | `/ars-full` | 管线 | 从研究到定稿的端到端 10 阶段管线 | `ars-pipeline` | `/ars-full` → "我想从零开始写一篇关于mRNA疫苗递送系统的完整论文" |
 | `/ars-3w` | 研究 | 三方交叉扫描（WHY/HOW/WHAT）快速定位研究空白 | `ars-deep-research` | `/ars-3w` → "帮我用三方扫描法分析这个研究方向的空白" |
+| `/ars-sr-screener` | 研究 | 系统综述文献筛选：方案确认、双盲审标题/摘要/全文筛选、冲突裁定、PRISMA 计数 | `ars-sr-screener` | `/ars-sr-screener` → "把这 200 篇标题摘要按我的纳入标准做双盲筛选" |
 | `/ars-rebuttal-audit` | 写作 | 审计审稿意见回复稿的覆盖度、语气和证据链 | `ars-academic-paper` | `/ars-rebuttal-audit` → "请审计我写的这份response letter是否完整覆盖了审稿人的所有意见" |
 | `/ars-revision-coach` | 写作 | 解析审稿意见并生成结构化的修改路线图 | `ars-academic-paper` | `/ars-revision-coach` → "帮我分析这3条审稿意见，制定修改策略" |
 | `/ars-citation-check` | 写作 | 生成引文错误报告（缺失参考文献、正文-文献不匹配、格式错误） | `ars-academic-paper` | `/ars-citation-check` → "检查这篇论文的引用是否有缺失或格式错误" |
@@ -181,15 +182,15 @@ ARS 共提供 **26 条**命令，按功能分为六组：研究、写作、评�
 | `/ars-meta` | 技能直达 | 直接加载智能路由技能 | `ars-meta` | `/ars-meta` → 进入智能路由模式 |
 | `/ars-pipeline` | 技能直达 | 直接加载管线编排技能 | `ars-pipeline` | `/ars-pipeline` → 进入管线编排模式 |
 
-> **一致性说明**：本版本已补全全部 **26 条**命令，每一条配有真实使用场景。4 条新添加的技能直达命令（`/ars-academic-paper`、`/ars-deep-research`、`/ars-meta`、`/ars-pipeline`）提供了从命令直接加载指定技能的能力。
+> **一致性说明**：本版本已补全全部 **27 条**命令，每一条配有真实使用场景。4 条技能直达命令（`/ars-academic-paper`、`/ars-deep-research`、`/ars-meta`、`/ars-pipeline`）提供了从命令直接加载指定技能的能力。
 
 <!-- ═══════════════════════════════════════════════════════════ -->
-<!-- 5. 五大技能详解 -->
+<!-- 5. 六大技能详解 -->
 <!-- ═══════════════════════════════════════════════════════════ -->
 
-# 五大技能详解
+# 六大技能详解
 
-ARS 包含 **5 个核心技能**（skills），每个技能下辖若干工作模式（modes），总共 **27 种模式**。
+ARS 包含 **6 个核心技能**（skills），每个技能下辖若干工作模式（modes），总共 **35 种模式**。
 
 ## ars-meta — 智能路由
 
@@ -206,6 +207,7 @@ skill(name="ars-meta")
 - "write paper" / "draft manuscript" → 路由到 `ars-academic-paper`
 - "review paper" / "peer review" → 路由到 `ars-reviewer`
 - "full pipeline" / "complete paper" → 路由到 `ars-pipeline`
+- "screen these papers" / "title/abstract screening" / "PRISMA flow" → 路由到 `ars-sr-screener`
 
 ## ars-deep-research — 深度研究（8 种模式）
 
@@ -242,7 +244,7 @@ skill(name="ars-meta")
 
 ## ars-reviewer — 同行评审（6 种模式）
 
-**定位：** 多角度（方法学/统计学/伦理学/再现性/写作质量）同行评审，含 0-100 结构化评分。
+**定位：** 多角度（方法学/统计学/伦理学/再现性/写作质量）同行评审，采用标准锚定、证据支撑的叙述性判断。
 
 | 模式 | 中文名 | 说明 | 适用场景 |
 |:-----|:-------|:-----|:---------|
@@ -253,20 +255,30 @@ skill(name="ars-meta")
 | `guided` | 引导式评审 | 逐问题苏格拉底式对话改进 | 逐轮改进论文 |
 | `calibration` | 校准模式 | 评审准确度测量（FNR/FPR/AUC） | 校准评审标准 |
 
-**评分标准：**
-
-| 分数 | 决定 |
-|:----|:-----|
-| ≥ 80 | Accept（接受） |
-| 65-79 | Minor Revision（小修） |
-| 50-64 | Major Revision（大修） |
-| < 50 | Reject（拒稿） |
+**决定标准：** 评审决定（Accept / Minor / Major / Reject）以标准锚定的叙述性判断给出，不再由 0-100 总分映射。当前实时评审保持 `NOT_CALIBRATED`（未校准）状态。
 
 ## ars-pipeline — 完整管线（1 种编排模式 + 恢复模式）
 
 **定位：** 将前 4 个技能编排为 10 阶段端到端管线：Research → Write → Integrity Check → Review → Revise → Re-review → Final Integrity → Finalize → Summary。每个阶段结束后有质量门禁和检查点。
 
 **典型 Token 消耗：** 完整管线约 $4-6（15,000 词论文），单个技能 $1-3。
+
+## ars-sr-screener — 研究筛选（8 种模式）
+
+**定位：** 系统综述/范围综述/快速综述的循证文献筛选。从提案或 PROSPERO 协议确认纳入排除规则，再用双盲审 AI 审者 + 第三审者裁定执行标题/摘要与全文筛选：有序排除码、无静默默认值、可断点续跑批次、QC（种子研究、近似命中复查、kappa 与 PABAK）、PRISMA 2020 计数、EndNote/Zotero RIS 分组、Excel 日志、方法学草稿，以及交给 `ars-academic-paper` 的 `literature_corpus[]` 交接文件。
+
+| 模式 | 中文名 | 说明 | 适用场景 |
+|:-----|:-------|:-----|:---------|
+| `protocol` | 方案确认 | 提案/PROSPERO → 经确认的资格规则 | 筛选开始前先定标准 |
+| `quick` | 快速分诊 | 单审者分诊决策表（≤约 30 条） | 少量粘贴摘要快速判断 |
+| `pilot` | 校准试跑 | 种子研究校准 + 一致性与冲突报告 | 正式筛选前的校准 |
+| `ta-screen` | 标题摘要筛选 | 双盲审标题/摘要决策 + 日志 + RIS + PRISMA 计数 | 大规模标题/摘要筛选 |
+| `ft-screen` | 全文筛选 | 全文资格决策，每条排除附页码章节 | 全文资格判定 |
+| `adjudicate` | 冲突裁定 | 人工筛选集冲突的第三审者建议（advisory） | Rayyan/Covidence 冲突处理 |
+| `audit` | 排除复核 | 排除记录复核（advisory） | 资深审者视角复查排除 |
+| `report` | 报告交接 | PRISMA 计数 + 方法学草稿 + RIS 导出 + 语料交接 | 筛选收尾与交接 |
+
+> **边界：** 研究问题形成、检索策略、偏倚风险、GRADE、Meta 分析归 `ars-deep-research`（`systematic-review` 模式）；筛选资格判定归本技能。
 
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- 6. 管线流程 |
@@ -344,7 +356,7 @@ python3 -m pytest scripts/ -v
 
 **Q: 命令 `/ars-xxx` 不识别怎么办？**
 
-检查主配置文件（`~/.config/opencode/.opencode/opencode.json`）的 `commands` 部分是否正确配置了 26 条命令的路径。确认路径为绝对路径指向 `ars-opencode/commands/` 目录下的对应 `.md` 文件。
+检查主配置文件（`~/.config/opencode/.opencode/opencode.json`）的 `commands` 部分是否正确配置了 27 条命令的路径。确认路径为绝对路径指向 `ars-opencode/commands/` 目录下的对应 `.md` 文件。
 
 **Q: 运行测试报错怎么办？**
 
@@ -352,7 +364,7 @@ python3 -m pytest scripts/ -v
 
 **Q: ARS 和 Claude Code 版本有什么区别？**
 
-核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.19.0。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
+核心内容（Agent prompts、脚本、schemas、文档）100% 同步上游 v3.24.6。差异仅在于调度层：CC 使用 `Agent tool` + `model` 字段，OC 使用 `task()` + `category` 参数。参考项目根目录的 `SYNC.md` 了解同步机制。
 
 **Q: ARS 需要联网吗？**
 
@@ -366,8 +378,8 @@ python3 -m pytest scripts/ -v
 
 本文档在发布前已通过以下自动校验：
 
-1. **命令数量校验**：主配置中定义的 26 条命令，在上文 @tbl-commands 中全部列出（26/26 条），无遗漏
-2. **技能数量校验**：主配置中定义的 5 个技能，在第 5 章逐一介绍（5/5 个），无遗漏
-3. **模式数量校验**：`MODE_REGISTRY.md` 中的 27 种模式，在第 5 章按技能分类列出（8+11+6+1+1=27），无遗漏
-4. **示例完整性**：26 条命令每一条都配有真实使用场景和示例输入，无空白条目
-5. **数值一致性**：全文"26 条命令"、"5 个技能"、"27 种模式"等关键数字均与实际内容匹配
+1. **命令数量校验**：主配置中定义的 27 条命令，在上文 @tbl-commands 中全部列出（27/27 条），无遗漏
+2. **技能数量校验**：主配置中定义的 6 个技能，在第 5 章逐一介绍（6/6 个），无遗漏
+3. **模式数量校验**：`MODE_REGISTRY.md` 中的 35 种模式，在第 5 章按技能分类列出（8+11+6+1+1+8=35），无遗漏
+4. **示例完整性**：27 条命令每一条都配有真实使用场景和示例输入，无空白条目
+5. **数值一致性**：全文"27 条命令"、"6 个技能"、"35 种模式"等关键数字均与实际内容匹配

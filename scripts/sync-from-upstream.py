@@ -165,9 +165,25 @@ def diff_plan(base: str, new: str) -> tuple[list[str], list[str]]:
             continue
         parts = line.split("\t")
         status, path = parts[0], parts[-1]
-        if status == "D" or not ROOT.joinpath(path).exists():
-            continue  # deletions and brand-new local-only files are skipped
-        (auto_paths if classify(path) == "auto" else manual_paths).append(path)
+        if status == "D":
+            continue  # deletions are never applied
+        if classify(path) == "auto":
+            # Auto-accept paths are taken verbatim, including files added
+            # upstream that the local port does not carry yet (checkout
+            # creates them). Skipping them here silently dropped new
+            # scripts/contracts/fixtures that synced files then referenced.
+            auto_paths.append(path)
+        elif not ROOT.joinpath(path).exists():
+            # Brand-new upstream-only files outside the auto-accept set stay
+            # out of the plan unless they match a manual marker (a new
+            # SKILL.md / command / hook is a port candidate worth reporting);
+            # everything else (pi/, plugin-evals*/, Claude plugin surfaces)
+            # is intentionally not carried by the OpenCode port.
+            if any(marker in path for marker in MANUAL_MARKERS):
+                manual_paths.append(path)
+            continue
+        else:
+            manual_paths.append(path)
     return auto_paths, manual_paths
 
 
